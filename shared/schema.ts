@@ -9,6 +9,7 @@ export const tasks = pgTable("tasks", {
   description: text("description"),
   isCompleted: boolean("is_completed").default(false).notNull(),
   aiAdvice: text("ai_advice"), // Actionable advice from AI
+  pomodoroSessions: integer("pomodoro_sessions").default(0).notNull(), // Count of completed sessions
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
