@@ -55,7 +55,9 @@ export const api = {
     submit: {
       method: 'POST' as const,
       path: '/api/quiz',
-      input: insertQuizSubmissionSchema,
+      input: insertQuizSubmissionSchema.extend({
+        reflection: z.string().optional(),
+      }),
       responses: {
         201: z.custom<typeof quizSubmissions.$inferSelect>(),
         400: errorSchemas.validation,

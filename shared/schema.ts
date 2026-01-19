@@ -14,7 +14,9 @@ export const tasks = pgTable("tasks", {
 export const quizSubmissions = pgTable("quiz_submissions", {
   id: serial("id").primaryKey(),
   answers: jsonb("answers").notNull(), // Stores the array of answers (0-4 scale)
-  score: serial("score").notNull(),
+  score: integer("score").notNull(),
+  reflection: text("reflection"), // User's one-sentence struggle
+  aiAdvice: text("ai_advice"), // AI-generated practical actions
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 

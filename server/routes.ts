@@ -3,6 +3,9 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
+import OpenAI from "openai";
+
+const openai = new OpenAI();
 
 export async function registerRoutes(httpServer: Server, app: Express): Promise<Server> {
   app.get(api.tasks.list.path, async (req, res) => {
@@ -52,14 +55,38 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post(api.quiz.submit.path, async (req, res) => {
     try {
         const input = api.quiz.submit.input.parse(req.body);
-        const result = await storage.createQuizSubmission(input);
+        
+        let aiAdvice = null;
+        if (input.reflection) {
+          const response = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [
+              {
+                role: "system",
+                content: "You are an ADHD specialist. Based on a user's struggle with focus, provide 1 or 2 practical, actionable tips. Keep it concise."
+              },
+              {
+                role: "user",
+                content: `The user says: "${input.reflection}"`
+              }
+            ],
+            max_tokens: 100,
+          });
+          aiAdvice = response.choices[0].message.content;
+        }
+
+        const result = await storage.createQuizSubmission({
+          ...input,
+          aiAdvice
+        });
         res.status(201).json(result);
     } catch (err) {
         if (err instanceof z.ZodError) {
             res.status(400).json({ message: err.errors[0].message });
             return;
         }
-        throw err;
+        console.error("AI Generation error:", err);
+        res.status(500).json({ message: "Error submitting quiz" });
     }
   });
 
