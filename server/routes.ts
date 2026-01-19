@@ -19,14 +19,35 @@ export async function registerRoutes(httpServer: Server, app: Express): Promise<
   app.post(api.tasks.create.path, async (req, res) => {
     try {
       const input = api.tasks.create.input.parse(req.body);
-      const task = await storage.createTask(input);
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are a productivity coach. Given a task or struggle a user is facing, provide 1 or 2 extremely practical, short, actionable steps to get started. Keep it to one small paragraph."
+          },
+          {
+            role: "user",
+            content: `I am struggling with: "${input.title}"`
+          }
+        ],
+        max_tokens: 100,
+      });
+
+      const aiAdvice = response.choices[0].message.content;
+      const task = await storage.createTask({
+        ...input,
+        aiAdvice
+      });
       res.status(201).json(task);
     } catch (err) {
       if (err instanceof z.ZodError) {
         res.status(400).json({ message: err.errors[0].message });
         return;
       }
-      throw err;
+      console.error("AI Task Advice error:", err);
+      res.status(500).json({ message: "Error creating task" });
     }
   });
 

@@ -8,6 +8,7 @@ export const tasks = pgTable("tasks", {
   title: text("title").notNull(),
   description: text("description"),
   isCompleted: boolean("is_completed").default(false).notNull(),
+  aiAdvice: text("ai_advice"), // Actionable advice from AI
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
 
