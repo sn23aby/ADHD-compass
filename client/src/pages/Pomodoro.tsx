@@ -35,13 +35,21 @@ export default function Pomodoro() {
   }, [volume]);
 
   useEffect(() => {
-    if (activeSound && isActive) {
-      audioRef.current?.play().catch(() => {
-        console.log("Audio playback blocked by browser");
-      });
-    } else {
-      audioRef.current?.pause();
-    }
+    const playAudio = async () => {
+      if (audioRef.current) {
+        if (activeSound && isActive) {
+          try {
+            audioRef.current.src = AUDIO_SOURCES[activeSound];
+            await audioRef.current.play();
+          } catch (err) {
+            console.error("Audio playback failed:", err);
+          }
+        } else {
+          audioRef.current.pause();
+        }
+      }
+    };
+    playAudio();
   }, [activeSound, isActive]);
 
   useEffect(() => {
@@ -114,14 +122,11 @@ export default function Pomodoro() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
-      {activeSound && (
-        <audio
-          ref={audioRef}
-          src={AUDIO_SOURCES[activeSound]}
-          loop
-          hidden
-        />
-      )}
+      <audio
+        ref={audioRef}
+        loop
+        hidden
+      />
       <div className="mb-10 text-center lg:text-left flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-display font-bold text-foreground mb-2">Pomodoro Timer</h1>
@@ -186,6 +191,7 @@ export default function Pomodoro() {
                 strokeWidth="8"
                 fill="transparent"
                 strokeDasharray="753.98"
+                initial={{ strokeDashoffset: 753.98 }}
                 animate={{
                   strokeDashoffset: 753.98 * (1 - timeLeft / (mode === "focus" ? 25 * 60 : 5 * 60))
                 }}
