@@ -32,7 +32,39 @@
   --input: 214 32% 91%;
   --ring: 250 85% 60%;
 
+  --card: 0 0% 100%;
+  --card-foreground: 222 47% 11%;
+  --card-border: 214 32% 91%;
+
   --radius: 1rem;
+}
+
+.dark {
+  --background: 222 47% 4%;
+  --foreground: 210 40% 98%;
+
+  --primary: 250 85% 65%;
+  --primary-foreground: 222 47% 11%;
+
+  --secondary: 217 32% 12%;
+  --secondary-foreground: 210 40% 98%;
+
+  --muted: 217 32% 12%;
+  --muted-foreground: 215 20% 65%;
+
+  --accent: 330 85% 65%;
+  --accent-foreground: 210 40% 98%;
+
+  --destructive: 0 62% 30%;
+  --destructive-foreground: 210 40% 98%;
+
+  --border: 217 32% 17%;
+  --input: 217 32% 17%;
+  --ring: 250 85% 65%;
+
+  --card: 222 47% 4%;
+  --card-foreground: 210 40% 98%;
+  --card-border: 217 32% 17%;
 }
 
 @layer base {
@@ -43,6 +75,12 @@
       radial-gradient(at 0% 0%, hsla(250, 85%, 96%, 1) 0px, transparent 50%),
       radial-gradient(at 100% 100%, hsla(330, 85%, 96%, 1) 0px, transparent 50%);
     background-attachment: fixed;
+  }
+
+  .dark body {
+    background-image: 
+      radial-gradient(at 0% 0%, hsla(250, 85%, 10%, 1) 0px, transparent 50%),
+      radial-gradient(at 100% 100%, hsla(330, 85%, 10%, 1) 0px, transparent 50%);
   }
 
   h1, h2, h3, h4, h5, h6 {

@@ -1,6 +1,7 @@
 import { Link, useLocation } from "wouter";
 import { CheckSquare, Activity, Brain, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 export function Navigation() {
   const [location] = useLocation();
@@ -27,14 +28,17 @@ export function Navigation() {
   };
 
   return (
-    <nav className="hidden lg:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/40 bg-white/50 backdrop-blur-sm">
-      <div className="flex items-center gap-3 mb-12 px-2">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-white shadow-lg shadow-primary/20">
-          <Brain className="w-6 h-6" />
+    <nav className="hidden lg:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/40 bg-white/50 dark:bg-black/50 backdrop-blur-sm">
+      <div className="flex items-center justify-between mb-12 px-2">
+        <div className="flex items-center gap-3">
+          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-white shadow-lg shadow-primary/20">
+            <Brain className="w-6 h-6" />
+          </div>
+          <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
+            MindFocus
+          </h1>
         </div>
-        <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-          MindFocus
-        </h1>
+        <ThemeToggle />
       </div>
 
       <div className="space-y-2">
@@ -57,7 +61,7 @@ export function MobileNav() {
   const [location] = useLocation();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white border-t border-border p-4 flex justify-around z-50 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-black border-t border-border p-4 flex justify-around z-50 pb-safe">
       <Link href="/" className={cn(
         "flex flex-col items-center gap-1",
         location === "/" ? "text-primary" : "text-muted-foreground"
@@ -79,6 +83,10 @@ export function MobileNav() {
         <Timer className="w-6 h-6" />
         <span className="text-xs font-medium">Timer</span>
       </Link>
+      <div className="flex flex-col items-center gap-1">
+        <ThemeToggle />
+        <span className="text-xs font-medium text-muted-foreground">Mode</span>
+      </div>
     </nav>
   );
 }
