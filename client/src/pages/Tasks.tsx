@@ -63,7 +63,7 @@ export default function Tasks() {
                 <motion.div 
                   initial={{ opacity: 0 }} 
                   animate={{ opacity: 1 }}
-                  className="text-center py-12 bg-white/50 rounded-2xl border border-dashed border-border"
+                  className="text-center py-12 bg-white/50 dark:bg-card/50 rounded-2xl border border-dashed border-border"
                 >
                   <p className="text-muted-foreground">No pending tasks. Great job!</p>
                 </motion.div>
@@ -77,7 +77,7 @@ export default function Tasks() {
           <section>
             <div className="flex items-center gap-3 mb-4">
               <h2 className="text-lg font-semibold text-foreground/80">Completed</h2>
-              <span className="px-2.5 py-0.5 rounded-full bg-green-100 text-green-700 text-xs font-bold">
+              <span className="px-2.5 py-0.5 rounded-full bg-green-100 dark:bg-green-950/30 text-green-700 dark:text-green-400 text-xs font-bold">
                 {completedTasks.length}
               </span>
             </div>

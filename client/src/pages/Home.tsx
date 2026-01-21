@@ -83,11 +83,11 @@ export default function Home() {
     if (percentage > 60) {
       message = "Symptoms consistent with ADHD likely";
       color = "text-primary";
-      bg = "bg-primary/10";
+      bg = "bg-primary/10 border-primary/20";
     } else if (percentage > 30) {
       message = "Some symptoms reported";
-      color = "text-orange-600";
-      bg = "bg-orange-100";
+      color = "text-orange-600 dark:text-orange-400";
+      bg = "bg-orange-100 dark:bg-orange-950/30 border-orange-200 dark:border-orange-900/50";
     }
 
     return (
@@ -95,21 +95,21 @@ export default function Home() {
         <motion.div 
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
-          className="glass-card p-12 rounded-3xl w-full"
+          className="glass-card p-12 rounded-3xl w-full dark:bg-card dark:border-card-border"
         >
           <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-accent mx-auto mb-6 flex items-center justify-center text-white shadow-xl shadow-primary/30">
             <Brain className="w-10 h-10" />
           </div>
           
-          <h2 className="text-3xl font-display font-bold mb-2">Assessment Complete</h2>
+          <h2 className="text-3xl font-display font-bold mb-2 text-foreground">Assessment Complete</h2>
           <p className="text-muted-foreground mb-8">Thank you for completing the self-assessment.</p>
 
-          <div className={cn("inline-flex flex-col items-center gap-2 px-8 py-6 rounded-2xl mb-8", bg)}>
+          <div className={cn("inline-flex flex-col items-center gap-2 px-8 py-6 rounded-2xl mb-8 border", bg)}>
             <span className="text-5xl font-bold font-display tracking-tight text-foreground">{result}</span>
             <span className={cn("font-semibold text-lg", color)}>{message}</span>
           </div>
 
-          <div className="bg-amber-50 border border-amber-100 p-4 rounded-xl text-amber-800 text-sm mb-8 flex gap-3 text-left">
+          <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50 p-4 rounded-xl text-amber-800 dark:text-amber-200 text-sm mb-8 flex gap-3 text-left">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>This is a screening tool, not a medical diagnosis. If you have concerns about your symptoms, please consult a healthcare professional.</p>
           </div>
@@ -141,7 +141,7 @@ export default function Home() {
           <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6">
             ADHD Self-Assessment
           </span>
-          <h1 className="text-5xl md:text-6xl font-display font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-br from-gray-900 to-gray-600">
+          <h1 className="text-5xl md:text-6xl font-display font-bold mb-6 bg-clip-text text-transparent bg-gradient-to-br from-foreground to-foreground/60">
             Understand your mind better.
           </h1>
           <p className="text-xl text-muted-foreground mb-10 max-w-xl mx-auto leading-relaxed">
@@ -151,7 +151,7 @@ export default function Home() {
           
           <button 
             onClick={() => setStarted(true)}
-            className="group relative px-8 py-4 bg-primary text-white text-lg font-bold rounded-2xl shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all overflow-hidden"
+            className="group relative px-8 py-4 bg-primary text-primary-foreground text-lg font-bold rounded-2xl shadow-xl shadow-primary/30 hover:shadow-2xl hover:shadow-primary/40 hover:-translate-y-1 transition-all overflow-hidden"
           >
             <span className="relative z-10 flex items-center gap-2">
               Start Assessment
@@ -166,9 +166,9 @@ export default function Home() {
               { title: "Quick & Easy", desc: "20 simple questions about daily life." },
               { title: "Private", desc: "Results are yours alone." }
             ].map((item, i) => (
-              <div key={i} className="p-5 rounded-xl bg-white/60 border border-white/40">
-                <h3 className="font-semibold text-gray-900 mb-1">{item.title}</h3>
-                <p className="text-sm text-gray-500">{item.desc}</p>
+              <div key={i} className="p-5 rounded-xl bg-white/60 dark:bg-card/60 border border-white/40 dark:border-card-border/40">
+                <h3 className="font-semibold text-foreground mb-1">{item.title}</h3>
+                <p className="text-sm text-muted-foreground">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -212,7 +212,7 @@ export default function Home() {
               <button
                 key={idx}
                 onClick={() => handleAnswer(option.value)}
-                className="w-full text-left p-4 rounded-xl border border-border bg-white/50 hover:bg-primary/5 hover:border-primary/50 hover:shadow-md transition-all duration-200 group flex items-center justify-between"
+                className="w-full text-left p-4 rounded-xl border border-border bg-white/50 dark:bg-card/50 hover:bg-primary/5 dark:hover:bg-primary/10 hover:border-primary/50 hover:shadow-md transition-all duration-200 group flex items-center justify-between"
               >
                 <span className="font-medium text-lg text-foreground/80 group-hover:text-primary transition-colors">
                   {option.label}

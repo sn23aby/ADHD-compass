@@ -35,8 +35,8 @@ export function CreateTaskDialog() {
           <span>New Task</span>
         </button>
       </DialogTrigger>
-      <DialogContent className="sm:max-w-md rounded-2xl p-0 overflow-hidden border-none shadow-2xl">
-        <div className="p-6 bg-white">
+      <DialogContent className="sm:max-w-md rounded-2xl p-0 overflow-hidden border-none shadow-2xl dark:bg-card">
+        <div className="p-6 bg-card">
           <DialogHeader>
             <DialogTitle className="text-2xl font-display text-primary">Add New Task</DialogTitle>
           </DialogHeader>

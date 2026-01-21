@@ -96,7 +96,7 @@ export default function Pomodoro() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="p-8 flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm border-primary/10">
+        <Card className="p-8 flex flex-col items-center justify-center bg-white/50 dark:bg-card/50 backdrop-blur-sm border-primary/10">
           <Badge variant={mode === "focus" ? "default" : "secondary"} className="mb-6 px-4 py-1 text-sm uppercase tracking-wider font-bold">
             {mode === "focus" ? "Focus Mode" : "Break Mode"}
           </Badge>
@@ -152,7 +152,7 @@ export default function Pomodoro() {
         </Card>
 
         <div className="space-y-6">
-          <Card className="bg-white/50 border-primary/10">
+          <Card className="bg-white/50 dark:bg-card/50 border-primary/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Brain className="w-5 h-5 text-primary" />

@@ -34,8 +34,8 @@ export function TaskCard({ task }: TaskCardProps) {
       className={cn(
         "group flex items-start gap-4 p-5 rounded-2xl border transition-all duration-300",
         task.isCompleted 
-          ? "bg-secondary/20 border-transparent" 
-          : "bg-white border-border/50 shadow-sm hover:shadow-md hover:border-primary/20"
+          ? "bg-secondary/20 dark:bg-secondary/10 border-transparent" 
+          : "bg-card dark:bg-card border-border/50 dark:border-border shadow-sm hover:shadow-md hover:border-primary/20"
       )}
     >
       <button
