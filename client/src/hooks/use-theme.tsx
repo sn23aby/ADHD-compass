@@ -43,7 +43,7 @@ export function ThemeProvider({
   };
 
   return (
-    <ThemeProviderContext.Provider {...value} {...props}>
+    <ThemeProviderContext.Provider {...props} value={value}>
       {children}
     </ThemeProviderContext.Provider>
   );
