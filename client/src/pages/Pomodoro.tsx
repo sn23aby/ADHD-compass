@@ -11,13 +11,6 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Button } from "@/components/ui/button";
 import confetti from "canvas-confetti";
 
-const SOUNDTRACKS = [
-  { id: "rain", label: "Rain", icon: CloudRain, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }, // Placeholder but functional
-  { id: "fire", label: "Fire", icon: Flame, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
-  { id: "wind", label: "Wind", icon: Wind, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
-];
-
-// Better URLs for background noise
 const AUDIO_SOURCES = {
   rain: "https://assets.mixkit.co/sfx/preview/mixkit-rain-moderate-loop-2393.mp3",
   fire: "https://assets.mixkit.co/sfx/preview/mixkit-crackle-fire-loop-3058.mp3",
