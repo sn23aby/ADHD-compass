@@ -1,5 +1,5 @@
 import { Link, useLocation } from "wouter";
-import { CheckSquare, Activity, Brain } from "lucide-react";
+import { CheckSquare, Activity, Brain, Timer } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 export function Navigation() {
@@ -40,6 +40,7 @@ export function Navigation() {
       <div className="space-y-2">
         <NavItem href="/" icon={Activity} label="Assessment" />
         <NavItem href="/tasks" icon={CheckSquare} label="Task Manager" />
+        <NavItem href="/pomodoro" icon={Timer} label="Pomodoro" />
       </div>
 
       <div className="mt-auto p-4 rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
@@ -70,6 +71,13 @@ export function MobileNav() {
       )}>
         <CheckSquare className="w-6 h-6" />
         <span className="text-xs font-medium">Tasks</span>
+      </Link>
+      <Link href="/pomodoro" className={cn(
+        "flex flex-col items-center gap-1",
+        location === "/pomodoro" ? "text-primary" : "text-muted-foreground"
+      )}>
+        <Timer className="w-6 h-6" />
+        <span className="text-xs font-medium">Timer</span>
       </Link>
     </nav>
   );

@@ -1,0 +1,211 @@
+import { useState, useEffect } from "react";
+import { useTasks } from "@/hooks/use-tasks";
+import { apiRequest, queryClient } from "@/lib/queryClient";
+import { useToast } from "@/hooks/use-toast";
+import { motion, AnimatePresence } from "framer-motion";
+import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2 } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import confetti from "canvas-confetti";
+
+export default function Pomodoro() {
+  const { data: tasks } = useTasks();
+  const { toast } = useToast();
+  const [timeLeft, setTimeLeft] = useState(25 * 60);
+  const [isActive, setIsActive] = useState(false);
+  const [mode, setMode] = useState<"focus" | "break">("focus");
+  const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+
+  useEffect(() => {
+    let interval: NodeJS.Timeout | null = null;
+    if (isActive && timeLeft > 0) {
+      interval = setInterval(() => setTimeLeft((prev) => prev - 1), 1000);
+    } else if (timeLeft === 0) {
+      handleComplete();
+    }
+    return () => {
+      if (interval) clearInterval(interval);
+    };
+  }, [isActive, timeLeft]);
+
+  const handleComplete = async () => {
+    setIsActive(false);
+    if (mode === "focus") {
+      confetti({
+        particleCount: 150,
+        spread: 70,
+        origin: { y: 0.6 }
+      });
+
+      if (selectedTaskId) {
+        const task = tasks?.find(t => t.id === parseInt(selectedTaskId));
+        if (task) {
+          try {
+            await apiRequest("PUT", `/api/tasks/${selectedTaskId}`, {
+              pomodoroSessions: task.pomodoroSessions + 1
+            });
+            queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+            toast({
+              title: "Session Complete!",
+              description: "Your focus session has been recorded. Time for a break!",
+            });
+          } catch (e) {
+            toast({
+              variant: "destructive",
+              title: "Error",
+              description: "Could not save session progress.",
+            });
+          }
+        }
+      } else {
+        toast({
+          title: "Great job!",
+          description: "Focus session complete. Enjoy your break!",
+        });
+      }
+      setMode("break");
+      setTimeLeft(5 * 60);
+    } else {
+      toast({
+        title: "Break over!",
+        description: "Ready to focus again?",
+      });
+      setMode("focus");
+      setTimeLeft(25 * 60);
+    }
+  };
+
+  const toggleTimer = () => setIsActive(!isActive);
+  const resetTimer = () => {
+    setIsActive(false);
+    setTimeLeft(mode === "focus" ? 25 * 60 : 5 * 60);
+  };
+
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
+
+  return (
+    <div className="max-w-4xl mx-auto px-6 py-8">
+      <div className="mb-10 text-center lg:text-left">
+        <h1 className="text-4xl font-display font-bold text-foreground mb-2">Pomodoro Timer</h1>
+        <p className="text-muted-foreground">
+          Use the 25/5 technique to maintain high focus and avoid burnout.
+        </p>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        <Card className="p-8 flex flex-col items-center justify-center bg-white/50 backdrop-blur-sm border-primary/10">
+          <Badge variant={mode === "focus" ? "default" : "secondary"} className="mb-6 px-4 py-1 text-sm uppercase tracking-wider font-bold">
+            {mode === "focus" ? "Focus Mode" : "Break Mode"}
+          </Badge>
+
+          <div className="relative w-64 h-64 flex items-center justify-center mb-8">
+            <svg className="absolute inset-0 w-full h-full -rotate-90">
+              <circle
+                cx="128"
+                cy="128"
+                r="120"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                className="text-muted/20"
+              />
+              <motion.circle
+                cx="128"
+                cy="128"
+                r="120"
+                stroke="currentColor"
+                strokeWidth="8"
+                fill="transparent"
+                strokeDasharray="753.98"
+                animate={{
+                  strokeDashoffset: 753.98 * (1 - timeLeft / (mode === "focus" ? 25 * 60 : 5 * 60))
+                }}
+                className="text-primary"
+              />
+            </svg>
+            <div className="text-6xl font-mono font-bold tracking-tighter tabular-nums">
+              {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+            </div>
+          </div>
+
+          <div className="flex gap-4">
+            <Button
+              size="lg"
+              onClick={toggleTimer}
+              className="w-32 rounded-2xl h-14 text-lg font-bold shadow-lg shadow-primary/20"
+            >
+              {isActive ? <Pause className="mr-2 h-6 w-6" /> : <Play className="mr-2 h-6 w-6" />}
+              {isActive ? "Pause" : "Start"}
+            </Button>
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={resetTimer}
+              className="w-14 h-14 rounded-2xl border-primary/20 text-primary hover:bg-primary/5"
+            >
+              <RotateCcw className="h-6 w-6" />
+            </Button>
+          </div>
+        </Card>
+
+        <div className="space-y-6">
+          <Card className="bg-white/50 border-primary/10">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Brain className="w-5 h-5 text-primary" />
+                Select Task
+              </CardTitle>
+              <CardDescription>Associate this session with a specific goal</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Select onValueChange={setSelectedTaskId} value={selectedTaskId || undefined}>
+                <SelectTrigger className="w-full h-12 rounded-xl">
+                  <SelectValue placeholder="What are you working on?" />
+                </SelectTrigger>
+                <SelectContent>
+                  {tasks?.filter(t => !t.isCompleted).map((task) => (
+                    <SelectItem key={task.id} value={String(task.id)}>
+                      {task.title}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </CardContent>
+          </Card>
+
+          {selectedTaskId && (
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+            >
+              <Card className="bg-primary/5 border-primary/20 p-6 flex items-center gap-4">
+                <div className="p-3 bg-primary/10 rounded-xl">
+                  <CheckCircle2 className="w-6 h-6 text-primary" />
+                </div>
+                <div>
+                  <h4 className="font-bold text-primary">Active Focus</h4>
+                  <p className="text-sm text-muted-foreground leading-tight">
+                    You've completed {tasks?.find(t => t.id === parseInt(selectedTaskId))?.pomodoroSessions || 0} sessions for this task.
+                  </p>
+                </div>
+              </Card>
+            </motion.div>
+          )}
+
+          <div className="p-6 rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/10">
+            <h4 className="font-bold text-primary flex items-center gap-2 mb-2">
+              <Timer className="w-4 h-4" />
+              Why 25 Minutes?
+            </h4>
+            <p className="text-sm text-muted-foreground leading-relaxed">
+              Research shows that working in short bursts followed by a break helps maintain focus and prevents cognitive boredom.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

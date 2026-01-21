@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Navigation, MobileNav } from "@/components/Navigation";
 import Home from "@/pages/Home";
 import Tasks from "@/pages/Tasks";
+import Pomodoro from "@/pages/Pomodoro";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -16,6 +17,7 @@ function Router() {
         <Switch>
           <Route path="/" component={Home} />
           <Route path="/tasks" component={Tasks} />
+          <Route path="/pomodoro" component={Pomodoro} />
           <Route component={NotFound} />
         </Switch>
       </div>
