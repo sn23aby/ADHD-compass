@@ -1,14 +1,28 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTasks } from "@/hooks/use-tasks";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2 } from "lucide-react";
+import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2, Volume2, VolumeX, CloudRain, Flame, Wind } from "lucide-react";
+import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import confetti from "canvas-confetti";
+
+const SOUNDTRACKS = [
+  { id: "rain", label: "Rain", icon: CloudRain, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" }, // Placeholder but functional
+  { id: "fire", label: "Fire", icon: Flame, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+  { id: "wind", label: "Wind", icon: Wind, url: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+];
+
+// Better URLs for background noise
+const AUDIO_SOURCES = {
+  rain: "https://assets.mixkit.co/sfx/preview/mixkit-rain-moderate-loop-2393.mp3",
+  fire: "https://assets.mixkit.co/sfx/preview/mixkit-crackle-fire-loop-3058.mp3",
+  wind: "https://assets.mixkit.co/sfx/preview/mixkit-wind-howling-loop-1158.mp3",
+};
 
 export default function Pomodoro() {
   const { data: tasks } = useTasks();
@@ -17,6 +31,25 @@ export default function Pomodoro() {
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<"focus" | "break">("focus");
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
+  const [activeSound, setActiveSound] = useState<keyof typeof AUDIO_SOURCES | null>(null);
+  const [volume, setVolume] = useState(0.5);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+
+  useEffect(() => {
+    if (audioRef.current) {
+      audioRef.current.volume = volume;
+    }
+  }, [volume]);
+
+  useEffect(() => {
+    if (activeSound && isActive) {
+      audioRef.current?.play().catch(() => {
+        console.log("Audio playback blocked by browser");
+      });
+    } else {
+      audioRef.current?.pause();
+    }
+  }, [activeSound, isActive]);
 
   useEffect(() => {
     let interval: NodeJS.Timeout | null = null;
@@ -88,11 +121,51 @@ export default function Pomodoro() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
-      <div className="mb-10 text-center lg:text-left">
-        <h1 className="text-4xl font-display font-bold text-foreground mb-2">Pomodoro Timer</h1>
-        <p className="text-muted-foreground">
-          Use the 25/5 technique to maintain high focus and avoid burnout.
-        </p>
+      {activeSound && (
+        <audio
+          ref={audioRef}
+          src={AUDIO_SOURCES[activeSound]}
+          loop
+          hidden
+        />
+      )}
+      <div className="mb-10 text-center lg:text-left flex flex-col lg:flex-row lg:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-4xl font-display font-bold text-foreground mb-2">Pomodoro Timer</h1>
+          <p className="text-muted-foreground">
+            Use the 25/5 technique to maintain high focus and avoid burnout.
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-2 bg-white/50 dark:bg-card/50 p-2 rounded-2xl border border-primary/10 backdrop-blur-sm self-center lg:self-end">
+          {(["rain", "fire", "wind"] as const).map((sound) => {
+            const Icon = sound === "rain" ? CloudRain : sound === "fire" ? Flame : Wind;
+            return (
+              <Button
+                key={sound}
+                variant="ghost"
+                size="icon"
+                onClick={() => setActiveSound(activeSound === sound ? null : sound)}
+                className={cn(
+                  "h-10 w-10 rounded-xl transition-all",
+                  activeSound === sound ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-primary/10"
+                )}
+                title={`Focus soundtrack: ${sound}`}
+              >
+                <Icon className="h-5 w-5" />
+              </Button>
+            );
+          })}
+          <div className="w-px h-6 bg-border mx-1" />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => setVolume(v => v === 0 ? 0.5 : 0)}
+            className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-primary/10"
+          >
+            {volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
