@@ -35,25 +35,40 @@ export default function Pomodoro() {
   }, [volume]);
 
   useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+
     const playAudio = async () => {
-      if (audioRef.current) {
-        if (activeSound && isActive) {
-          try {
-            // Check if the source is already set to avoid reloading same audio
-            if (audioRef.current.src !== AUDIO_SOURCES[activeSound]) {
-              audioRef.current.src = AUDIO_SOURCES[activeSound];
-              audioRef.current.load();
-            }
-            await audioRef.current.play();
-          } catch (err) {
-            console.error("Audio playback failed:", err);
+      if (activeSound && isActive) {
+        try {
+          console.log("Attempting to play audio:", activeSound);
+          const source = AUDIO_SOURCES[activeSound];
+          
+          if (audio.src !== source) {
+            audio.src = source;
+            audio.load();
           }
-        } else {
-          audioRef.current.pause();
+
+          // Use a small delay to handle possible rapid toggling
+          const playPromise = audio.play();
+          if (playPromise !== undefined) {
+            await playPromise;
+            console.log("Audio playing successfully");
+          }
+        } catch (err) {
+          console.error("Audio playback failed:", err);
         }
+      } else {
+        audio.pause();
       }
     };
+
     playAudio();
+
+    // Cleanup on unmount or state change
+    return () => {
+      audio.pause();
+    };
   }, [activeSound, isActive]);
 
   useEffect(() => {
