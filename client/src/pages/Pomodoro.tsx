@@ -148,22 +148,18 @@ export default function Pomodoro() {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
-  const handleCircleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+  const [isDragging, setIsDragging] = useState(false);
+
+  const handleCircleUpdate = (clientX: number, clientY: number, svg: SVGSVGElement) => {
     if (isActive) return;
-    const svg = e.currentTarget;
     const rect = svg.getBoundingClientRect();
-    const x = e.clientX - rect.left - rect.width / 2;
-    const y = e.clientY - rect.top - rect.height / 2;
+    const x = clientX - rect.left - rect.width / 2;
+    const y = clientY - rect.top - rect.height / 2;
     
-    // Calculate angle in radians (standard math: 0 is right, counter-clockwise)
-    // We want 0 at top, clockwise.
     let angle = Math.atan2(y, x) + Math.PI / 2;
     if (angle < 0) angle += 2 * Math.PI;
     
-    // Convert angle to percentage (0 to 1)
     const percentage = angle / (2 * Math.PI);
-    
-    // Map to minutes (1 to 60)
     const newMinutes = Math.max(1, Math.round(percentage * 60));
     
     if (mode === "focus") {
@@ -172,6 +168,51 @@ export default function Pomodoro() {
       setBreakDuration(newMinutes);
     }
   };
+
+  const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (isActive) return;
+    setIsDragging(true);
+    handleCircleUpdate(e.clientX, e.clientY, e.currentTarget);
+  };
+
+  const onMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (isDragging && !isActive) {
+      handleCircleUpdate(e.clientX, e.clientY, e.currentTarget);
+    }
+  };
+
+  const onMouseUp = () => {
+    setIsDragging(false);
+  };
+
+  const onTouchStart = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (isActive) return;
+    setIsDragging(true);
+    const touch = e.touches[0];
+    handleCircleUpdate(touch.clientX, touch.clientY, e.currentTarget);
+  };
+
+  const onTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
+    if (isDragging && !isActive) {
+      const touch = e.touches[0];
+      handleCircleUpdate(touch.clientX, touch.clientY, e.currentTarget);
+    }
+  };
+
+  const onTouchEnd = () => {
+    setIsDragging(false);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      window.addEventListener("mouseup", onMouseUp);
+      window.addEventListener("touchend", onTouchEnd);
+      return () => {
+        window.removeEventListener("mouseup", onMouseUp);
+        window.removeEventListener("touchend", onTouchEnd);
+      };
+    }
+  }, [isDragging]);
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
@@ -225,13 +266,16 @@ export default function Pomodoro() {
             {mode === "focus" ? "Focus Mode" : "Break Mode"}
           </Badge>
 
-          <div className="relative w-64 h-64 flex items-center justify-center mb-8">
+          <div className="relative w-64 h-64 flex items-center justify-center mb-8 select-none">
             <svg 
               className={cn(
-                "absolute inset-0 w-full h-full -rotate-90",
+                "absolute inset-0 w-full h-full -rotate-90 touch-none",
                 !isActive && "cursor-pointer hover:scale-[1.02] transition-transform"
               )}
-              onClick={handleCircleClick}
+              onMouseDown={onMouseDown}
+              onMouseMove={onMouseMove}
+              onTouchStart={onTouchStart}
+              onTouchMove={onTouchMove}
               data-testid="svg-timer-circle"
             >
               <circle
