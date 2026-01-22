@@ -39,7 +39,11 @@ export default function Pomodoro() {
       if (audioRef.current) {
         if (activeSound && isActive) {
           try {
-            audioRef.current.src = AUDIO_SOURCES[activeSound];
+            // Check if the source is already set to avoid reloading same audio
+            if (audioRef.current.src !== AUDIO_SOURCES[activeSound]) {
+              audioRef.current.src = AUDIO_SOURCES[activeSound];
+              audioRef.current.load();
+            }
             await audioRef.current.play();
           } catch (err) {
             console.error("Audio playback failed:", err);
