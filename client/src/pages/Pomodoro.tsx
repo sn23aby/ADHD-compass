@@ -299,6 +299,7 @@ export default function Pomodoro() {
                 animate={{
                   strokeDashoffset: 753.98 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))
                 }}
+                transition={{ duration: isDragging ? 0 : 0.1 }}
                 className="text-primary"
               />
             </svg>
