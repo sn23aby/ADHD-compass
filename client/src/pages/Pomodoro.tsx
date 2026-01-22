@@ -20,9 +20,18 @@ const AUDIO_SOURCES = {
 export default function Pomodoro() {
   const { data: tasks } = useTasks();
   const { toast } = useToast();
+  const [focusDuration, setFocusDuration] = useState(25);
+  const [breakDuration, setBreakDuration] = useState(5);
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<"focus" | "break">("focus");
+
+  // Update timer when durations change and timer is not active
+  useEffect(() => {
+    if (!isActive) {
+      setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
+    }
+  }, [focusDuration, breakDuration, mode, isActive]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [activeSound, setActiveSound] = useState<keyof typeof AUDIO_SOURCES | null>(null);
   const [volume, setVolume] = useState(0.5);
@@ -119,21 +128,21 @@ export default function Pomodoro() {
         });
       }
       setMode("break");
-      setTimeLeft(5 * 60);
+      setTimeLeft(breakDuration * 60);
     } else {
       toast({
         title: "Break over!",
         description: "Ready to focus again?",
       });
       setMode("focus");
-      setTimeLeft(25 * 60);
+      setTimeLeft(focusDuration * 60);
     }
   };
 
   const toggleTimer = () => setIsActive(!isActive);
   const resetTimer = () => {
     setIsActive(false);
-    setTimeLeft(mode === "focus" ? 25 * 60 : 5 * 60);
+    setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
   };
 
   const minutes = Math.floor(timeLeft / 60);
@@ -212,7 +221,7 @@ export default function Pomodoro() {
                 strokeDasharray="753.98"
                 initial={{ strokeDashoffset: 753.98 }}
                 animate={{
-                  strokeDashoffset: 753.98 * (1 - timeLeft / (mode === "focus" ? 25 * 60 : 5 * 60))
+                  strokeDashoffset: 753.98 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))
                 }}
                 className="text-primary"
               />
@@ -243,6 +252,54 @@ export default function Pomodoro() {
         </Card>
 
         <div className="space-y-6">
+          <Card className="bg-white/50 dark:bg-card/50 border-primary/10">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Timer className="w-5 h-5 text-primary" />
+                Timer Settings
+              </CardTitle>
+              <CardDescription>Adjust focus and break durations (minutes)</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Focus</label>
+                  <Select 
+                    value={String(focusDuration)} 
+                    onValueChange={(val) => setFocusDuration(parseInt(val))}
+                    disabled={isActive}
+                  >
+                    <SelectTrigger className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[15, 20, 25, 30, 45, 60].map((m) => (
+                        <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Break</label>
+                  <Select 
+                    value={String(breakDuration)} 
+                    onValueChange={(val) => setBreakDuration(parseInt(val))}
+                    disabled={isActive}
+                  >
+                    <SelectTrigger className="rounded-xl">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {[3, 5, 10, 15, 20].map((m) => (
+                        <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
           <Card className="bg-white/50 dark:bg-card/50 border-primary/10">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
