@@ -285,7 +285,23 @@ export default function Pomodoro() {
                 stroke="currentColor"
                 strokeWidth="8"
                 fill="transparent"
-                className="text-muted/20"
+                className="text-muted/10"
+              />
+              {/* Adjustment ring - outer ring */}
+              <motion.circle
+                cx="128"
+                cy="128"
+                r="110"
+                stroke="currentColor"
+                strokeWidth="4"
+                fill="transparent"
+                strokeDasharray="691.15"
+                initial={{ strokeDashoffset: 691.15 }}
+                animate={{
+                  strokeDashoffset: 691.15 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)
+                }}
+                transition={{ duration: isDragging ? 0 : 0.2 }}
+                className="text-primary/30"
               />
               <motion.circle
                 cx="128"
