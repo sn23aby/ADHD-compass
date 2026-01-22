@@ -148,6 +148,31 @@ export default function Pomodoro() {
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
 
+  const handleCircleClick = (e: React.MouseEvent<SVGSVGElement>) => {
+    if (isActive) return;
+    const svg = e.currentTarget;
+    const rect = svg.getBoundingClientRect();
+    const x = e.clientX - rect.left - rect.width / 2;
+    const y = e.clientY - rect.top - rect.height / 2;
+    
+    // Calculate angle in radians (standard math: 0 is right, counter-clockwise)
+    // We want 0 at top, clockwise.
+    let angle = Math.atan2(y, x) + Math.PI / 2;
+    if (angle < 0) angle += 2 * Math.PI;
+    
+    // Convert angle to percentage (0 to 1)
+    const percentage = angle / (2 * Math.PI);
+    
+    // Map to minutes (1 to 60)
+    const newMinutes = Math.max(1, Math.round(percentage * 60));
+    
+    if (mode === "focus") {
+      setFocusDuration(newMinutes);
+    } else {
+      setBreakDuration(newMinutes);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-6 py-8">
       <audio
@@ -201,7 +226,14 @@ export default function Pomodoro() {
           </Badge>
 
           <div className="relative w-64 h-64 flex items-center justify-center mb-8">
-            <svg className="absolute inset-0 w-full h-full -rotate-90">
+            <svg 
+              className={cn(
+                "absolute inset-0 w-full h-full -rotate-90",
+                !isActive && "cursor-pointer hover:scale-[1.02] transition-transform"
+              )}
+              onClick={handleCircleClick}
+              data-testid="svg-timer-circle"
+            >
               <circle
                 cx="128"
                 cy="128"
