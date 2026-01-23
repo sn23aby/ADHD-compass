@@ -94,6 +94,7 @@ export default function Pomodoro() {
 
   const handleComplete = async () => {
     setIsActive(false);
+    playBeep();
     if (mode === "focus") {
       confetti({
         particleCount: 150,
@@ -201,6 +202,29 @@ export default function Pomodoro() {
 
   const onTouchEnd = () => {
     setIsDragging(false);
+  };
+
+  // Add beep sound for timer completion
+  const playBeep = () => {
+    try {
+      const context = new (window.AudioContext || (window as any).webkitAudioContext)();
+      const oscillator = context.createOscillator();
+      const gain = context.createGain();
+
+      oscillator.type = "sine";
+      oscillator.frequency.setValueAtTime(880, context.currentTime); // A5 note
+      gain.gain.setValueAtTime(0, context.currentTime);
+      gain.gain.linearRampToValueAtTime(volume, context.currentTime + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.5);
+
+      oscillator.connect(gain);
+      gain.connect(context.destination);
+
+      oscillator.start();
+      oscillator.stop(context.currentTime + 0.5);
+    } catch (err) {
+      console.error("Beep failed:", err);
+    }
   };
 
   useEffect(() => {
