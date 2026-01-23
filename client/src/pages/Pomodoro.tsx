@@ -102,7 +102,7 @@ export default function Pomodoro() {
         particleCount: 150,
         spread: 70,
         origin: { y: 0.6 },
-        colors: ["#22c55e", "#166534", "#bbf7d0"]
+        colors: ["#15803d", "#166534", "#14532d", "#22c55e"]
       });
 
       if (selectedTaskId) {
