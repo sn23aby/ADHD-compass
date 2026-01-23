@@ -101,7 +101,8 @@ export default function Pomodoro() {
       confetti({
         particleCount: 150,
         spread: 70,
-        origin: { y: 0.6 }
+        origin: { y: 0.6 },
+        colors: ["#22c55e", "#166534", "#bbf7d0"]
       });
 
       if (selectedTaskId) {
