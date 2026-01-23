@@ -285,17 +285,17 @@ export default function Pomodoro() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-        <Card className="p-8 flex flex-col items-center justify-center bg-white/50 dark:bg-card/50 backdrop-blur-sm border-primary/10">
-          <Badge variant={mode === "focus" ? "default" : "secondary"} className="mb-6 px-4 py-1 text-sm uppercase tracking-wider font-bold">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
+        <div className="flex flex-col items-center justify-center py-8">
+          <Badge variant={mode === "focus" ? "default" : "secondary"} className="mb-8 px-4 py-1 text-sm uppercase tracking-wider font-bold">
             {mode === "focus" ? "Focus Mode" : "Break Mode"}
           </Badge>
 
-          <div className="relative w-64 h-64 flex items-center justify-center mb-8 select-none">
+          <div className="relative w-72 h-72 flex items-center justify-center mb-10 select-none group">
             <svg 
               className={cn(
                 "absolute inset-0 w-full h-full -rotate-90 touch-none",
-                !isActive && "cursor-pointer hover:scale-[1.02] transition-transform"
+                !isActive && "cursor-pointer transition-transform duration-300"
               )}
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
@@ -304,170 +304,159 @@ export default function Pomodoro() {
               data-testid="svg-timer-circle"
             >
               <circle
-                cx="128"
-                cy="128"
-                r="120"
+                cx="144"
+                cy="144"
+                r="132"
                 stroke="currentColor"
-                strokeWidth="8"
+                strokeWidth="12"
                 fill="transparent"
                 className="text-muted/10"
               />
               {/* Adjustment ring - outer ring */}
               <motion.circle
-                cx="128"
-                cy="128"
-                r="110"
-                stroke="currentColor"
-                strokeWidth="4"
-                fill="transparent"
-                strokeDasharray="691.15"
-                initial={{ strokeDashoffset: 691.15 }}
-                animate={{
-                  strokeDashoffset: 691.15 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)
-                }}
-                transition={{ duration: isDragging ? 0 : 0.2 }}
-                className="text-primary/30"
-              />
-              <motion.circle
-                cx="128"
-                cy="128"
+                cx="144"
+                cy="144"
                 r="120"
                 stroke="currentColor"
-                strokeWidth="8"
+                strokeWidth="6"
                 fill="transparent"
                 strokeDasharray="753.98"
                 initial={{ strokeDashoffset: 753.98 }}
                 animate={{
-                  strokeDashoffset: 753.98 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))
+                  strokeDashoffset: 753.98 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)
+                }}
+                transition={{ duration: isDragging ? 0 : 0.2 }}
+                className="text-primary/20"
+              />
+              <motion.circle
+                cx="144"
+                cy="144"
+                r="132"
+                stroke="currentColor"
+                strokeWidth="12"
+                fill="transparent"
+                strokeDasharray="829.38"
+                initial={{ strokeDashoffset: 829.38 }}
+                animate={{
+                  strokeDashoffset: 829.38 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))
                 }}
                 transition={{ duration: isDragging ? 0 : 0.1 }}
                 className="text-primary"
               />
             </svg>
-            <div className="text-6xl font-mono font-bold tracking-tighter tabular-nums">
+            <div className="text-7xl font-mono font-bold tracking-tighter tabular-nums drop-shadow-sm">
               {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
             </div>
           </div>
 
-          <div className="flex gap-4">
+          <div className="flex gap-6">
             <Button
               size="lg"
               onClick={toggleTimer}
-              className="w-32 rounded-2xl h-14 text-lg font-bold shadow-lg shadow-primary/20"
+              className="w-40 rounded-full h-16 text-xl font-bold shadow-xl shadow-primary/20"
             >
-              {isActive ? <Pause className="mr-2 h-6 w-6" /> : <Play className="mr-2 h-6 w-6" />}
+              {isActive ? <Pause className="mr-2 h-7 w-7" /> : <Play className="mr-2 h-7 w-7" />}
               {isActive ? "Pause" : "Start"}
             </Button>
             <Button
               size="icon"
-              variant="outline"
+              variant="ghost"
               onClick={resetTimer}
-              className="w-14 h-14 rounded-2xl border-primary/20 text-primary hover:bg-primary/5"
+              className="w-16 h-16 rounded-full text-muted-foreground hover:bg-primary/5"
             >
-              <RotateCcw className="h-6 w-6" />
+              <RotateCcw className="h-7 w-7" />
             </Button>
           </div>
-        </Card>
+        </div>
 
-        <div className="space-y-6">
-          <Card className="bg-white/50 dark:bg-card/50 border-primary/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Timer className="w-5 h-5 text-primary" />
-                Timer Settings
-              </CardTitle>
-              <CardDescription>Adjust focus and break durations (minutes)</CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Focus</label>
-                  <Select 
-                    value={String(focusDuration)} 
-                    onValueChange={(val) => setFocusDuration(parseInt(val))}
-                    disabled={isActive}
-                  >
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[15, 20, 25, 30, 45, 60].map((m) => (
-                        <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <label className="text-sm font-medium">Break</label>
-                  <Select 
-                    value={String(breakDuration)} 
-                    onValueChange={(val) => setBreakDuration(parseInt(val))}
-                    disabled={isActive}
-                  >
-                    <SelectTrigger className="rounded-xl">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {[3, 5, 10, 15, 20].map((m) => (
-                        <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
+        <div className="space-y-8 py-8">
+          <div className="space-y-4">
+            <h3 className="flex items-center gap-2 text-lg font-bold">
+              <Timer className="w-5 h-5 text-primary" />
+              Timer Settings
+            </h3>
+            <div className="grid grid-cols-2 gap-6">
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Focus</label>
+                <Select 
+                  value={String(focusDuration)} 
+                  onValueChange={(val) => setFocusDuration(parseInt(val))}
+                  disabled={isActive}
+                >
+                  <SelectTrigger className="rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors h-14 px-6 font-bold text-lg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    {[15, 20, 25, 30, 45, 60].map((m) => (
+                      <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               </div>
-            </CardContent>
-          </Card>
+              <div className="space-y-2">
+                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Break</label>
+                <Select 
+                  value={String(breakDuration)} 
+                  onValueChange={(val) => setBreakDuration(parseInt(val))}
+                  disabled={isActive}
+                >
+                  <SelectTrigger className="rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors h-14 px-6 font-bold text-lg">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent className="rounded-2xl">
+                    {[3, 5, 10, 15, 20].map((m) => (
+                      <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+          </div>
 
-          <Card className="bg-white/50 dark:bg-card/50 border-primary/10">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Brain className="w-5 h-5 text-primary" />
-                Select Task
-              </CardTitle>
-              <CardDescription>Associate this session with a specific goal</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Select onValueChange={setSelectedTaskId} value={selectedTaskId || undefined}>
-                <SelectTrigger className="w-full h-12 rounded-xl">
-                  <SelectValue placeholder="What are you working on?" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tasks?.filter(t => !t.isCompleted).map((task) => (
-                    <SelectItem key={task.id} value={String(task.id)}>
-                      {task.title}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </CardContent>
-          </Card>
-
-          {selectedTaskId && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-            >
-              <Card className="bg-primary/5 border-primary/20 p-6 flex items-center gap-4">
-                <div className="p-3 bg-primary/10 rounded-xl">
-                  <CheckCircle2 className="w-6 h-6 text-primary" />
+          <div className="space-y-4">
+            <h3 className="flex items-center gap-2 text-lg font-bold">
+              <Brain className="w-5 h-5 text-primary" />
+              Active Task
+            </h3>
+            <Select onValueChange={setSelectedTaskId} value={selectedTaskId || undefined}>
+              <SelectTrigger className="w-full h-14 rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors px-6 font-medium text-lg">
+                <SelectValue placeholder="What are you working on?" />
+              </SelectTrigger>
+              <SelectContent className="rounded-2xl">
+                {tasks?.filter(t => !t.isCompleted).map((task) => (
+                  <SelectItem key={task.id} value={String(task.id)}>
+                    {task.title}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            
+            {selectedTaskId && (
+              <motion.div
+                initial={{ opacity: 0, scale: 0.95 }}
+                animate={{ opacity: 1, scale: 1 }}
+                className="p-6 rounded-3xl bg-primary text-white shadow-xl shadow-primary/20 flex items-center gap-4"
+              >
+                <div className="p-3 bg-white/20 rounded-2xl">
+                  <CheckCircle2 className="w-6 h-6 text-white" />
                 </div>
                 <div>
-                  <h4 className="font-bold text-primary">Active Focus</h4>
-                  <p className="text-sm text-muted-foreground leading-tight">
-                    You've completed {tasks?.find(t => t.id === parseInt(selectedTaskId))?.pomodoroSessions || 0} sessions for this task.
+                  <h4 className="font-bold">Focus Active</h4>
+                  <p className="text-sm text-white/80 leading-tight">
+                    You've completed {tasks?.find(t => t.id === parseInt(selectedTaskId))?.pomodoroSessions || 0} sessions today.
                   </p>
                 </div>
-              </Card>
-            </motion.div>
-          )}
+              </motion.div>
+            )}
+          </div>
 
-          <div className="p-6 rounded-3xl bg-gradient-to-br from-primary/10 to-accent/10 border border-primary/10">
-            <h4 className="font-bold text-primary flex items-center gap-2 mb-2">
+          <div className="p-8 rounded-[2rem] bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
+            <h4 className="font-bold text-primary flex items-center gap-2 mb-3">
               <Timer className="w-4 h-4" />
-              Why 25 Minutes?
+              Focus Insight
             </h4>
-            <p className="text-sm text-muted-foreground leading-relaxed">
-              Research shows that working in short bursts followed by a break helps maintain focus and prevents cognitive boredom.
+            <p className="text-sm text-muted-foreground leading-relaxed font-medium">
+              Short bursts of deep focus followed by intentional rest resets your cognitive capacity and keeps your creative energy flowing all day.
             </p>
           </div>
         </div>
