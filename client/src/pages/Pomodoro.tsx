@@ -94,16 +94,14 @@ export default function Pomodoro() {
     };
   }, [isActive, timeLeft]);
 
+  const [showCelebration, setShowCelebration] = useState(false);
+
   const handleComplete = async () => {
     setIsActive(false);
     playBeep();
     if (mode === "focus") {
-      confetti({
-        particleCount: 150,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ["#15803d", "#166534", "#14532d", "#22c55e"]
-      });
+      setShowCelebration(true);
+      setTimeout(() => setShowCelebration(false), 3000);
 
       if (selectedTaskId) {
         const task = tasks?.find(t => t.id === parseInt(selectedTaskId));
@@ -244,7 +242,48 @@ export default function Pomodoro() {
   }, [isDragging]);
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-8">
+    <div className="max-w-4xl mx-auto px-6 py-8 relative overflow-hidden">
+      <AnimatePresence>
+        {showCelebration && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center"
+          >
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0 }}
+              animate={{ 
+                scale: [0.5, 1.2, 1],
+                opacity: 1,
+                rotate: [0, 10, -10, 0]
+              }}
+              transition={{ duration: 0.5 }}
+              className="bg-primary/20 backdrop-blur-xl p-12 rounded-full border border-primary/30"
+            >
+              <CheckCircle2 className="w-32 h-32 text-primary" />
+            </motion.div>
+            {[...Array(20)].map((_, i) => (
+              <motion.div
+                key={i}
+                initial={{ 
+                  x: 0, 
+                  y: 0,
+                  scale: 0
+                }}
+                animate={{ 
+                  x: (Math.random() - 0.5) * 1000,
+                  y: (Math.random() - 0.5) * 1000,
+                  scale: Math.random() * 2,
+                  opacity: [1, 0]
+                }}
+                transition={{ duration: 1 + Math.random(), ease: "easeOut" }}
+                className="absolute w-4 h-4 rounded-full bg-primary"
+              />
+            ))}
+          </motion.div>
+        )}
+      </AnimatePresence>
       <audio
         ref={audioRef}
         loop
