@@ -3,7 +3,7 @@ import { useTasks } from "@/hooks/use-tasks";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2, Volume2, VolumeX, CloudRain, Flame, Wind } from "lucide-react";
+import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2, Volume2, VolumeX, CloudRain, Flame, Wind, Droplets } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Badge } from "@/components/ui/badge";
@@ -15,6 +15,7 @@ const AUDIO_SOURCES = {
   rain: "https://assets.mixkit.co/sfx/preview/mixkit-rain-moderate-loop-2393.mp3",
   fire: "https://assets.mixkit.co/sfx/preview/mixkit-crackle-fire-loop-3058.mp3",
   wind: "https://assets.mixkit.co/sfx/preview/mixkit-wind-howling-loop-1158.mp3",
+  water: "/assets/water.mp3",
 };
 
 export default function Pomodoro() {
@@ -254,8 +255,8 @@ export default function Pomodoro() {
         </div>
         
         <div className="flex items-center gap-2 bg-white/50 dark:bg-card/50 p-2 rounded-2xl border border-primary/10 backdrop-blur-sm self-center lg:self-end">
-          {(["rain", "fire", "wind"] as const).map((sound) => {
-            const Icon = sound === "rain" ? CloudRain : sound === "fire" ? Flame : Wind;
+          {(["rain", "fire", "wind", "water"] as const).map((sound) => {
+            const Icon = sound === "rain" ? CloudRain : sound === "fire" ? Flame : sound === "wind" ? Wind : Droplets;
             return (
               <Button
                 key={sound}
