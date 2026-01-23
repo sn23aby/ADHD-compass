@@ -14,7 +14,7 @@ import confetti from "canvas-confetti";
 const AUDIO_SOURCES = {
   rain: "/assets/rain.mp3",
   fire: "/assets/fire.mp3",
-  wind: "https://assets.mixkit.co/sfx/preview/mixkit-wind-howling-loop-1158.mp3",
+  wind: "/assets/wind.mp3",
   water: "/assets/water.mp3",
 };
 
