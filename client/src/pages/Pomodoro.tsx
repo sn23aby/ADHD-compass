@@ -95,13 +95,14 @@ export default function Pomodoro() {
   }, [isActive, timeLeft]);
 
   const [showCelebration, setShowCelebration] = useState(false);
-  const [celebrationType, setCelebrationType] = useState<"badge" | "ripples">("badge");
+  const [celebrationType, setCelebrationType] = useState<"badge" | "ripples" | "rainbow">("badge");
 
   const handleComplete = async () => {
     setIsActive(false);
     playBeep();
     if (mode === "focus") {
-      setCelebrationType(Math.random() > 0.5 ? "badge" : "ripples");
+      const types = ["badge", "ripples", "rainbow"] as const;
+      setCelebrationType(types[Math.floor(Math.random() * types.length)]);
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 3000);
 
@@ -282,7 +283,7 @@ export default function Pomodoro() {
                   />
                 ))}
               </>
-            ) : (
+            ) : celebrationType === "ripples" ? (
               <div className="relative w-full h-full flex items-center justify-center">
                 {[...Array(5)].map((_, i) => (
                   <motion.div
@@ -304,6 +305,42 @@ export default function Pomodoro() {
                   className="text-primary text-6xl font-black italic tracking-tighter"
                 >
                   LEVEL UP!
+                </motion.div>
+              </div>
+            ) : (
+              <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
+                {[...Array(30)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ 
+                      x: (Math.random() - 0.5) * window.innerWidth,
+                      y: window.innerHeight / 2 + 100,
+                      scale: 0,
+                      rotate: 0
+                    }}
+                    animate={{ 
+                      y: -window.innerHeight / 2 - 100,
+                      x: (Math.random() - 0.5) * window.innerWidth,
+                      scale: [0, 1.5, 0],
+                      rotate: 360,
+                    }}
+                    transition={{ 
+                      duration: 2 + Math.random() * 2,
+                      delay: Math.random() * 0.5,
+                      ease: "easeInOut",
+                    }}
+                    className="absolute w-6 h-6 rounded-sm shadow-sm"
+                    style={{
+                      background: `hsl(${Math.random() * 360}, 70%, 50%)`,
+                    }}
+                  />
+                ))}
+                <motion.div
+                  initial={{ scale: 0, rotate: -180 }}
+                  animate={{ scale: 1, rotate: 0 }}
+                  className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 drop-shadow-2xl"
+                >
+                  AMAZING!
                 </motion.div>
               </div>
             )}
