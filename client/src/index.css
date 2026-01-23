@@ -13,16 +13,16 @@
   --background: 142 40% 98%;
   --foreground: 142 47% 11%;
 
-  --primary: 142 76% 36%;          /* Vibrant Forest Green */
+  --primary: 142 76% 30%;          /* Darker Forest Green */
   --primary-foreground: 142 40% 98%;
   
-  --secondary: 142 65% 94%;        /* Soft Green Background */
-  --secondary-foreground: 142 80% 30%;
+  --secondary: 142 65% 90%;        /* Slightly deeper Soft Green */
+  --secondary-foreground: 142 80% 20%;
 
-  --muted: 142 25% 95%;
-  --muted-foreground: 142 20% 45%;
+  --muted: 142 25% 92%;
+  --muted-foreground: 142 20% 40%;
 
-  --accent: 142 85% 65%;           /* Lighter green accent */
+  --accent: 142 70% 45%;           /* Much darker green accent for better contrast */
   --accent-foreground: 0 0% 100%;
 
   --destructive: 0 84% 60%;
