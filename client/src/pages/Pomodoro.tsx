@@ -13,7 +13,7 @@ import confetti from "canvas-confetti";
 
 const AUDIO_SOURCES = {
   rain: "https://assets.mixkit.co/sfx/preview/mixkit-rain-moderate-loop-2393.mp3",
-  fire: "https://assets.mixkit.co/sfx/preview/mixkit-crackle-fire-loop-3058.mp3",
+  fire: "/assets/fire.mp3",
   wind: "https://assets.mixkit.co/sfx/preview/mixkit-wind-howling-loop-1158.mp3",
   water: "/assets/water.mp3",
 };
