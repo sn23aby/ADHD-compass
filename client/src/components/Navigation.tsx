@@ -46,13 +46,6 @@ export function Navigation() {
         <NavItem href="/tasks" icon={CheckSquare} label="Task Manager" />
         <NavItem href="/pomodoro" icon={Timer} label="Pomodoro" />
       </div>
-
-      <div className="mt-auto p-4 rounded-2xl bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
-        <h4 className="font-semibold text-primary text-sm mb-1">Daily Tip</h4>
-        <p className="text-xs text-muted-foreground leading-relaxed">
-          Break large tasks into smaller, manageable chunks to maintain momentum.
-        </p>
-      </div>
     </nav>
   );
 }
