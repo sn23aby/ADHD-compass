@@ -27,9 +27,10 @@ export default function Pomodoro() {
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<"focus" | "break">("focus");
 
-  // Update timer when durations change and timer is not active
+  // Update timer only when durations change AND timer is not active AND not just paused
   useEffect(() => {
-    if (!isActive) {
+    if (!isActive && (timeLeft === focusDuration * 60 || timeLeft === breakDuration * 60)) {
+      // This allows the duration to update if it was already at the default/reset state
       setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
     }
   }, [focusDuration, breakDuration, mode, isActive]);
@@ -169,6 +170,8 @@ export default function Pomodoro() {
     } else {
       setBreakDuration(newMinutes);
     }
+    // Also update timeLeft immediately when dragging to show change
+    setTimeLeft(newMinutes * 60);
   };
 
   const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
