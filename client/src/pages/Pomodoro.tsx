@@ -95,11 +95,13 @@ export default function Pomodoro() {
   }, [isActive, timeLeft]);
 
   const [showCelebration, setShowCelebration] = useState(false);
+  const [celebrationType, setCelebrationType] = useState<"badge" | "ripples">("badge");
 
   const handleComplete = async () => {
     setIsActive(false);
     playBeep();
     if (mode === "focus") {
+      setCelebrationType(Math.random() > 0.5 ? "badge" : "ripples");
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 3000);
 
@@ -249,38 +251,62 @@ export default function Pomodoro() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center"
+            className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden"
           >
-            <motion.div
-              initial={{ scale: 0.5, opacity: 0 }}
-              animate={{ 
-                scale: [0.5, 1.2, 1],
-                opacity: 1,
-                rotate: [0, 10, -10, 0]
-              }}
-              transition={{ duration: 0.5 }}
-              className="bg-primary/20 backdrop-blur-xl p-12 rounded-full border border-primary/30"
-            >
-              <CheckCircle2 className="w-32 h-32 text-primary" />
-            </motion.div>
-            {[...Array(20)].map((_, i) => (
-              <motion.div
-                key={i}
-                initial={{ 
-                  x: 0, 
-                  y: 0,
-                  scale: 0
-                }}
-                animate={{ 
-                  x: (Math.random() - 0.5) * 1000,
-                  y: (Math.random() - 0.5) * 1000,
-                  scale: Math.random() * 2,
-                  opacity: [1, 0]
-                }}
-                transition={{ duration: 1 + Math.random(), ease: "easeOut" }}
-                className="absolute w-4 h-4 rounded-full bg-primary"
-              />
-            ))}
+            {celebrationType === "badge" ? (
+              <>
+                <motion.div
+                  initial={{ scale: 0.5, opacity: 0 }}
+                  animate={{ 
+                    scale: [0.5, 1.2, 1],
+                    opacity: 1,
+                    rotate: [0, 10, -10, 0]
+                  }}
+                  transition={{ duration: 0.5 }}
+                  className="bg-primary/20 backdrop-blur-xl p-12 rounded-full border border-primary/30"
+                >
+                  <CheckCircle2 className="w-32 h-32 text-primary" />
+                </motion.div>
+                {[...Array(20)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ x: 0, y: 0, scale: 0 }}
+                    animate={{ 
+                      x: (Math.random() - 0.5) * 1000,
+                      y: (Math.random() - 0.5) * 1000,
+                      scale: Math.random() * 2,
+                      opacity: [1, 0]
+                    }}
+                    transition={{ duration: 1 + Math.random(), ease: "easeOut" }}
+                    className="absolute w-4 h-4 rounded-full bg-primary"
+                  />
+                ))}
+              </>
+            ) : (
+              <div className="relative w-full h-full flex items-center justify-center">
+                {[...Array(5)].map((_, i) => (
+                  <motion.div
+                    key={i}
+                    initial={{ scale: 0, opacity: 0.5 }}
+                    animate={{ scale: 4, opacity: 0 }}
+                    transition={{ 
+                      duration: 2, 
+                      delay: i * 0.4,
+                      repeat: Infinity,
+                      ease: "easeOut"
+                    }}
+                    className="absolute w-64 h-64 rounded-full border-4 border-primary/40"
+                  />
+                ))}
+                <motion.div
+                  initial={{ y: 50, opacity: 0 }}
+                  animate={{ y: 0, opacity: 1 }}
+                  className="text-primary text-6xl font-black italic tracking-tighter"
+                >
+                  LEVEL UP!
+                </motion.div>
+              </div>
+            )}
           </motion.div>
         )}
       </AnimatePresence>
