@@ -77,8 +77,8 @@ export default function Home() {
     // Result Screen
     const percentage = (result / (QUESTIONS.length * 4)) * 100;
     let message = "Few symptoms reported";
-    let color = "text-green-600";
-    let bg = "bg-green-100";
+    let color = "text-primary/80";
+    let bg = "bg-primary/5 border-primary/10";
     
     if (percentage > 60) {
       message = "Symptoms consistent with ADHD likely";
@@ -86,8 +86,8 @@ export default function Home() {
       bg = "bg-primary/10 border-primary/20";
     } else if (percentage > 30) {
       message = "Some symptoms reported";
-      color = "text-orange-600 dark:text-orange-400";
-      bg = "bg-orange-100 dark:bg-orange-950/30 border-orange-200 dark:border-orange-900/50";
+      color = "text-primary/70";
+      bg = "bg-primary/5 border-primary/10";
     }
 
     return (
@@ -109,7 +109,7 @@ export default function Home() {
             <span className={cn("font-semibold text-lg", color)}>{message}</span>
           </div>
 
-          <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50 p-4 rounded-xl text-amber-800 dark:text-amber-200 text-sm mb-8 flex gap-3 text-left">
+          <div className="bg-primary/5 dark:bg-primary/10 border border-primary/10 p-4 rounded-xl text-primary/80 dark:text-primary/90 text-sm mb-8 flex gap-3 text-left">
             <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <p>This is a screening tool, not a medical diagnosis. If you have concerns about your symptoms, please consult a healthcare professional.</p>
           </div>
@@ -201,9 +201,9 @@ export default function Home() {
           initial={{ opacity: 0, x: 20 }}
           animate={{ opacity: 1, x: 0 }}
           exit={{ opacity: 0, x: -20 }}
-          className="glass-card p-8 md:p-10 rounded-3xl"
+          className="bg-white/50 dark:bg-card/50 backdrop-blur-sm border border-primary/5 p-8 md:p-12 rounded-[2.5rem] shadow-sm"
         >
-          <h2 className="text-2xl md:text-3xl font-display font-semibold mb-8 text-foreground leading-tight">
+          <h2 className="text-2xl md:text-4xl font-display font-bold mb-10 text-primary/90 leading-tight">
             {QUESTIONS[currentQuestion]}
           </h2>
 
@@ -212,12 +212,12 @@ export default function Home() {
               <button
                 key={idx}
                 onClick={() => handleAnswer(option.value)}
-                className="w-full text-left p-4 rounded-xl border border-border bg-white/50 dark:bg-card/50 hover:bg-primary/5 dark:hover:bg-primary/10 hover:border-primary/50 hover:shadow-md transition-all duration-200 group flex items-center justify-between"
+                className="w-full text-left p-5 rounded-2xl border border-primary/10 bg-primary/5 dark:bg-primary/5 hover:bg-primary/10 dark:hover:bg-primary/10 hover:border-primary/30 hover:shadow-md transition-all duration-200 group flex items-center justify-between"
               >
-                <span className="font-medium text-lg text-foreground/80 group-hover:text-primary transition-colors">
+                <span className="font-semibold text-lg text-primary/80 group-hover:text-primary transition-colors">
                   {option.label}
                 </span>
-                <div className="w-6 h-6 rounded-full border-2 border-muted-foreground/30 group-hover:border-primary flex items-center justify-center">
+                <div className="w-6 h-6 rounded-full border-2 border-primary/20 group-hover:border-primary flex items-center justify-center">
                   <div className="w-3 h-3 rounded-full bg-primary opacity-0 group-hover:opacity-100 transition-opacity" />
                 </div>
               </button>
