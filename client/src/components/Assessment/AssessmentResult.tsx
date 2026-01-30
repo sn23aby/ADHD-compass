@@ -29,10 +29,6 @@ export function AssessmentResult({ result, onReset }: AssessmentResultProps) {
       <div 
         className="p-12 rounded-3xl w-full"
       >
-        <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-accent mx-auto mb-6 flex items-center justify-center text-white shadow-xl shadow-primary/30">
-          <Brain className="w-10 h-10" />
-        </div>
-        
         <h2 className="text-3xl font-display font-bold mb-2 text-foreground">Assessment Complete</h2>
         <p className="text-muted-foreground mb-8">Thank you for completing the self-assessment.</p>
 
