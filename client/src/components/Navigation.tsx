@@ -30,14 +30,6 @@ export function Navigation() {
   return (
     <nav className="hidden lg:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/40 bg-white/50 dark:bg-black/50 backdrop-blur-sm">
       <div className="flex items-center justify-between mb-12 px-2">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-primary to-accent flex items-center justify-center text-white shadow-lg shadow-primary/20">
-            <Brain className="w-6 h-6" />
-          </div>
-          <h1 className="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-accent">
-            MindFocus
-          </h1>
-        </div>
         <ThemeToggle />
       </div>
 
