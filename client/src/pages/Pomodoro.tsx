@@ -303,53 +303,37 @@ export default function Pomodoro() {
             {mode === "focus" ? "Focus Mode" : "Break Mode"}
           </Badge>
 
-          <div className="relative w-72 h-72 flex items-center justify-center mb-10 select-none group">
-            <svg 
-              className={cn(
-                "absolute inset-0 w-full h-full -rotate-90 touch-none",
-                !isActive && "cursor-pointer"
-              )}
-              onMouseDown={onMouseDown}
-              onMouseMove={onMouseMove}
-              onTouchStart={onTouchStart}
-              onTouchMove={onTouchMove}
-              data-testid="svg-timer-circle"
-            >
-              <circle
-                cx="144"
-                cy="144"
-                r="132"
-                stroke="currentColor"
-                strokeWidth="12"
-                fill="transparent"
-                className="text-muted/10"
-              />
-              {/* Adjustment ring - outer ring */}
-              <circle
-                cx="144"
-                cy="144"
-                r="120"
-                stroke="currentColor"
-                strokeWidth="6"
-                fill="transparent"
-                strokeDasharray="753.98"
-                strokeDashoffset={753.98 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)}
-                className="text-primary/20"
-              />
-              <circle
-                cx="144"
-                cy="144"
-                r="132"
-                stroke="currentColor"
-                strokeWidth="12"
-                fill="transparent"
-                strokeDasharray="829.38"
-                strokeDashoffset={829.38 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))}
-                className="text-primary"
-              />
-            </svg>
-            <div className="text-7xl font-mono font-bold tracking-tighter tabular-nums drop-shadow-sm">
+          <div className="relative w-full aspect-square max-w-[400px] flex flex-col items-center justify-center mb-10 select-none group">
+            <div className="text-9xl font-mono font-bold tracking-tighter tabular-nums text-primary mb-8">
               {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
+            </div>
+            
+            <div className="w-full h-4 bg-secondary/20 rounded-full overflow-hidden mb-12 relative">
+              <div 
+                className="absolute inset-y-0 left-0 bg-primary transition-all duration-1000 ease-linear"
+                style={{ width: `${(timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60)) * 100}%` }}
+              />
+            </div>
+
+            <div className="flex gap-4 w-full">
+              {!isActive && (
+                <div className="flex-1 flex flex-col gap-2">
+                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 ml-1">Adjust Time</span>
+                  <input 
+                    type="range" 
+                    min="1" 
+                    max="60" 
+                    value={mode === "focus" ? focusDuration : breakDuration}
+                    onChange={(e) => {
+                      const val = parseInt(e.target.value);
+                      if (mode === "focus") setFocusDuration(val);
+                      else setBreakDuration(val);
+                      setTimeLeft(val * 60);
+                    }}
+                    className="w-full h-2 bg-primary/10 rounded-lg appearance-none cursor-pointer accent-primary"
+                  />
+                </div>
+              )}
             </div>
           </div>
 
