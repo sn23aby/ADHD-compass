@@ -26,9 +26,7 @@ export function AssessmentResult({ result, onReset }: AssessmentResultProps) {
 
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] max-w-2xl mx-auto text-center px-6">
-      <motion.div 
-        initial={{ scale: 0.9, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
+      <div 
         className="glass-card p-12 rounded-3xl w-full dark:bg-card dark:border-card-border"
       >
         <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-accent mx-auto mb-6 flex items-center justify-center text-white shadow-xl shadow-primary/30">
@@ -58,7 +56,7 @@ export function AssessmentResult({ result, onReset }: AssessmentResultProps) {
             <ArrowRight className="w-4 h-4" />
           </a>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }

@@ -246,107 +246,13 @@ export default function Pomodoro() {
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 relative overflow-hidden">
-      <AnimatePresence>
-        {showCelebration && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden"
-          >
-            {celebrationType === "badge" ? (
-              <>
-                <motion.div
-                  initial={{ scale: 0.5, opacity: 0 }}
-                  animate={{ 
-                    scale: [0.5, 1.2, 1],
-                    opacity: 1,
-                    rotate: [0, 10, -10, 0]
-                  }}
-                  transition={{ duration: 0.5 }}
-                  className="bg-primary/20 backdrop-blur-xl p-12 rounded-full border border-primary/30"
-                >
-                  <CheckCircle2 className="w-32 h-32 text-primary" />
-                </motion.div>
-                {[...Array(20)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ x: 0, y: 0, scale: 0 }}
-                    animate={{ 
-                      x: (Math.random() - 0.5) * 1000,
-                      y: (Math.random() - 0.5) * 1000,
-                      scale: Math.random() * 2,
-                      opacity: [1, 0]
-                    }}
-                    transition={{ duration: 1 + Math.random(), ease: "easeOut" }}
-                    className="absolute w-4 h-4 rounded-full bg-primary"
-                  />
-                ))}
-              </>
-            ) : celebrationType === "ripples" ? (
-              <div className="relative w-full h-full flex items-center justify-center">
-                {[...Array(5)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ scale: 0, opacity: 0.5 }}
-                    animate={{ scale: 4, opacity: 0 }}
-                    transition={{ 
-                      duration: 2, 
-                      delay: i * 0.4,
-                      repeat: Infinity,
-                      ease: "easeOut"
-                    }}
-                    className="absolute w-64 h-64 rounded-full border-4 border-primary/40"
-                  />
-                ))}
-                <motion.div
-                  initial={{ y: 50, opacity: 0 }}
-                  animate={{ y: 0, opacity: 1 }}
-                  className="text-primary text-6xl font-black italic tracking-tighter"
-                >
-                  LEVEL UP!
-                </motion.div>
-              </div>
-            ) : (
-              <div className="relative w-full h-full flex items-center justify-center overflow-hidden">
-                {[...Array(30)].map((_, i) => (
-                  <motion.div
-                    key={i}
-                    initial={{ 
-                      x: (Math.random() - 0.5) * window.innerWidth,
-                      y: window.innerHeight / 2 + 100,
-                      scale: 0,
-                      rotate: 0
-                    }}
-                    animate={{ 
-                      y: -window.innerHeight / 2 - 100,
-                      x: (Math.random() - 0.5) * window.innerWidth,
-                      scale: [0, 1.5, 0],
-                      rotate: 360,
-                    }}
-                    transition={{ 
-                      duration: 2 + Math.random() * 2,
-                      delay: Math.random() * 0.5,
-                      ease: "easeInOut",
-                    }}
-                    className="absolute w-6 h-6 rounded-sm shadow-sm"
-                    style={{
-                      background: `hsl(${Math.random() * 360}, 70%, 50%)`,
-                    }}
-                  />
-                ))}
-                <motion.div
-                  initial={{ scale: 0, rotate: -180 }}
-                  animate={{ scale: 1, rotate: 0 }}
-                  className="text-8xl font-black text-transparent bg-clip-text bg-gradient-to-r from-red-500 via-yellow-500 via-green-500 via-blue-500 to-purple-500 drop-shadow-2xl"
-                >
-                  AMAZING!
-                </motion.div>
-              </div>
-            )}
-          </motion.div>
-        )}
-      </AnimatePresence>
+      {showCelebration && (
+        <div className="fixed inset-0 pointer-events-none z-50 flex items-center justify-center overflow-hidden bg-primary/10 backdrop-blur-sm">
+          <div className="bg-white dark:bg-card p-12 rounded-3xl border border-primary shadow-2xl">
+            <h2 className="text-4xl font-black text-primary">SESSION COMPLETE!</h2>
+          </div>
+        </div>
+      )}
       <audio
         ref={audioRef}
         loop
@@ -401,7 +307,7 @@ export default function Pomodoro() {
             <svg 
               className={cn(
                 "absolute inset-0 w-full h-full -rotate-90 touch-none",
-                !isActive && "cursor-pointer transition-transform duration-300"
+                !isActive && "cursor-pointer"
               )}
               onMouseDown={onMouseDown}
               onMouseMove={onMouseMove}
@@ -419,7 +325,7 @@ export default function Pomodoro() {
                 className="text-muted/10"
               />
               {/* Adjustment ring - outer ring */}
-              <motion.circle
+              <circle
                 cx="144"
                 cy="144"
                 r="120"
@@ -427,14 +333,10 @@ export default function Pomodoro() {
                 strokeWidth="6"
                 fill="transparent"
                 strokeDasharray="753.98"
-                initial={{ strokeDashoffset: 753.98 }}
-                animate={{
-                  strokeDashoffset: 753.98 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)
-                }}
-                transition={{ duration: isDragging ? 0 : 0.2 }}
+                strokeDashoffset={753.98 * (1 - (mode === "focus" ? focusDuration : breakDuration) / 60)}
                 className="text-primary/20"
               />
-              <motion.circle
+              <circle
                 cx="144"
                 cy="144"
                 r="132"
@@ -442,11 +344,7 @@ export default function Pomodoro() {
                 strokeWidth="12"
                 fill="transparent"
                 strokeDasharray="829.38"
-                initial={{ strokeDashoffset: 829.38 }}
-                animate={{
-                  strokeDashoffset: 829.38 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))
-                }}
-                transition={{ duration: isDragging ? 0 : 0.1 }}
+                strokeDashoffset={829.38 * (1 - timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60))}
                 className="text-primary"
               />
             </svg>
@@ -538,11 +436,7 @@ export default function Pomodoro() {
             </Select>
             
             {selectedTaskId && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="p-6 rounded-3xl bg-primary text-white shadow-xl shadow-primary/20 flex items-center gap-4"
-              >
+              <div className="p-6 rounded-3xl bg-primary text-white shadow-xl shadow-primary/20 flex items-center gap-4">
                 <div className="p-3 bg-white/20 rounded-2xl">
                   <CheckCircle2 className="w-6 h-6 text-white" />
                 </div>
@@ -552,7 +446,7 @@ export default function Pomodoro() {
                     You've completed {tasks?.find(t => t.id === parseInt(selectedTaskId))?.pomodoroSessions || 0} sessions today.
                   </p>
                 </div>
-              </motion.div>
+              </div>
             )}
           </div>
 

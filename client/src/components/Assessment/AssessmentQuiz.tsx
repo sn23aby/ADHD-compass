@@ -16,21 +16,15 @@ export function AssessmentQuiz({ currentQuestion, progress, handleAnswer }: Asse
           <span>{Math.round(progress)}%</span>
         </div>
         <div className="h-2 bg-secondary rounded-full overflow-hidden">
-          <motion.div 
+          <div 
             className="h-full bg-primary"
-            initial={{ width: 0 }}
-            animate={{ width: `${progress}%` }}
-            transition={{ duration: 0.5 }}
+            style={{ width: `${progress}%` }}
           />
         </div>
       </div>
 
-      <AnimatePresence mode="wait">
-        <motion.div
-          key={currentQuestion}
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          exit={{ opacity: 0, x: -20 }}
+      <div>
+        <div
           className="bg-white/50 dark:bg-card/50 backdrop-blur-sm border border-primary/5 p-8 md:p-12 rounded-[2.5rem] shadow-sm"
         >
           <h2 className="text-2xl md:text-4xl font-display font-bold mb-10 text-primary/90 leading-tight">
@@ -53,8 +47,8 @@ export function AssessmentQuiz({ currentQuestion, progress, handleAnswer }: Asse
               </button>
             ))}
           </div>
-        </motion.div>
-      </AnimatePresence>
+        </div>
+      </div>
     </div>
   );
 }

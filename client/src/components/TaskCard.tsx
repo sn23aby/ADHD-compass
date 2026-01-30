@@ -14,23 +14,11 @@ export function TaskCard({ task }: TaskCardProps) {
   const deleteTask = useDeleteTask();
 
   const handleToggle = () => {
-    if (!task.isCompleted) {
-      canvasConfetti({
-        particleCount: 100,
-        spread: 70,
-        origin: { y: 0.6 },
-        colors: ['#8b5cf6', '#ec4899', '#14b8a6']
-      });
-    }
     updateTask.mutate({ id: task.id, isCompleted: !task.isCompleted });
   };
 
   return (
-    <motion.div
-      layout
-      initial={{ opacity: 0, y: 10 }}
-      animate={{ opacity: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.95 }}
+    <div
       className={cn(
         "group flex items-start gap-4 p-5 rounded-2xl border transition-all duration-300",
         task.isCompleted 
@@ -75,6 +63,6 @@ export function TaskCard({ task }: TaskCardProps) {
       >
         <Trash2 className="w-4 h-4" />
       </button>
-    </motion.div>
+    </div>
   );
 }

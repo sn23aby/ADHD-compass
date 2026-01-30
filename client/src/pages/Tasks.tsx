@@ -54,21 +54,15 @@ export default function Tasks() {
           </div>
           
           <div className="space-y-3">
-            <AnimatePresence mode="popLayout">
-              {activeTasks.length > 0 ? (
-                activeTasks.map((task) => (
-                  <TaskCard key={task.id} task={task} />
-                ))
-              ) : (
-                <motion.div 
-                  initial={{ opacity: 0 }} 
-                  animate={{ opacity: 1 }}
-                  className="text-center py-12 bg-white/50 dark:bg-card/50 rounded-2xl border border-dashed border-border"
-                >
-                  <p className="text-muted-foreground">No pending tasks. Great job!</p>
-                </motion.div>
-              )}
-            </AnimatePresence>
+            {activeTasks.length > 0 ? (
+              activeTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))
+            ) : (
+              <div className="text-center py-12 bg-white/50 dark:bg-card/50 rounded-2xl border border-dashed border-border">
+                <p className="text-muted-foreground">No pending tasks. Great job!</p>
+              </div>
+            )}
           </div>
         </section>
 
@@ -83,11 +77,9 @@ export default function Tasks() {
             </div>
             
             <div className="space-y-3 opacity-80">
-              <AnimatePresence mode="popLayout">
-                {completedTasks.map((task) => (
-                  <TaskCard key={task.id} task={task} />
-                ))}
-              </AnimatePresence>
+              {completedTasks.map((task) => (
+                <TaskCard key={task.id} task={task} />
+              ))}
             </div>
           </section>
         )}

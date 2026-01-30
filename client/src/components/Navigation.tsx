@@ -12,14 +12,14 @@ export function Navigation() {
       <Link 
         href={href} 
         className={cn(
-          "flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group",
+          "flex items-center gap-3 px-4 py-3 rounded-xl group",
           isActive 
             ? "bg-primary/10 text-primary font-semibold" 
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
       >
         <Icon className={cn(
-          "w-5 h-5 transition-transform duration-200",
+          "w-5 h-5",
           isActive ? "scale-110" : "group-hover:scale-110"
         )} />
         <span>{label}</span>

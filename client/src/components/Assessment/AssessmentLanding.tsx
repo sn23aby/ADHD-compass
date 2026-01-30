@@ -8,11 +8,7 @@ interface AssessmentLandingProps {
 export function AssessmentLanding({ onStart }: AssessmentLandingProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] max-w-3xl mx-auto text-center px-6">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5 }}
-      >
+      <div>
         <span className="inline-block px-4 py-1.5 rounded-full bg-primary/10 text-primary font-semibold text-sm mb-6">
           ADHD Self-Assessment
         </span>
@@ -47,7 +43,7 @@ export function AssessmentLanding({ onStart }: AssessmentLandingProps) {
             </div>
           ))}
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
