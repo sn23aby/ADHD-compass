@@ -28,7 +28,7 @@ export function Navigation() {
   };
 
   return (
-    <nav className="hidden lg:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/40 bg-white/50 dark:bg-black/50 backdrop-blur-sm">
+    <nav className="hidden lg:flex flex-col w-64 h-screen sticky top-0 p-6 border-r border-border/40 bg-transparent">
       <div className="flex items-center justify-between mb-12 px-2">
         <ThemeToggle />
       </div>
@@ -46,7 +46,7 @@ export function MobileNav() {
   const [location] = useLocation();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-black border-t border-border p-4 flex justify-around z-50 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-transparent border-t border-border p-4 flex justify-around z-50 pb-safe">
       <Link href="/" className={cn(
         "flex flex-col items-center gap-1",
         location === "/" ? "text-primary" : "text-muted-foreground"

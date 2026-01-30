@@ -27,7 +27,7 @@ export function AssessmentResult({ result, onReset }: AssessmentResultProps) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[80vh] max-w-2xl mx-auto text-center px-6">
       <div 
-        className="glass-card p-12 rounded-3xl w-full dark:bg-card dark:border-card-border"
+        className="p-12 rounded-3xl w-full"
       >
         <div className="w-20 h-20 rounded-full bg-gradient-to-tr from-primary to-accent mx-auto mb-6 flex items-center justify-center text-white shadow-xl shadow-primary/30">
           <Brain className="w-10 h-10" />

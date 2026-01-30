@@ -59,7 +59,7 @@ export default function Tasks() {
                 <TaskCard key={task.id} task={task} />
               ))
             ) : (
-              <div className="text-center py-12 bg-white/50 dark:bg-card/50 rounded-2xl border border-dashed border-border">
+              <div className="text-center py-12 rounded-2xl border border-dashed border-border">
                 <p className="text-muted-foreground">No pending tasks. Great job!</p>
               </div>
             )}

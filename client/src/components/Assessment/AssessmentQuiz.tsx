@@ -25,7 +25,7 @@ export function AssessmentQuiz({ currentQuestion, progress, handleAnswer }: Asse
 
       <div>
         <div
-          className="bg-white/50 dark:bg-card/50 backdrop-blur-sm border border-primary/5 p-8 md:p-12 rounded-[2.5rem] shadow-sm"
+          className="p-8 md:p-12 rounded-[2.5rem]"
         >
           <h2 className="text-2xl md:text-4xl font-display font-bold mb-10 text-primary/90 leading-tight">
             {QUESTIONS[currentQuestion]}
@@ -36,7 +36,7 @@ export function AssessmentQuiz({ currentQuestion, progress, handleAnswer }: Asse
               <button
                 key={idx}
                 onClick={() => handleAnswer(option.value)}
-                className="w-full text-left p-5 rounded-2xl border border-primary/10 bg-primary/5 dark:bg-primary/5 hover:bg-primary/10 dark:hover:bg-primary/10 hover:border-primary/30 hover:shadow-md transition-all duration-200 group flex items-center justify-between"
+                className="w-full text-left p-5 rounded-2xl border border-primary/10 hover:bg-primary/5 hover:border-primary/30 transition-all duration-200 group flex items-center justify-between"
               >
                 <span className="font-semibold text-lg text-primary/80 group-hover:text-primary transition-colors">
                   {option.label}

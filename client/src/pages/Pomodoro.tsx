@@ -266,7 +266,7 @@ export default function Pomodoro() {
           </p>
         </div>
         
-        <div className="flex items-center gap-2 bg-white/50 dark:bg-card/50 p-2 rounded-2xl border border-primary/10 backdrop-blur-sm self-center lg:self-end">
+        <div className="flex items-center gap-2 self-center lg:self-end">
           {(["rain", "fire", "wind", "water"] as const).map((sound) => {
             const Icon = sound === "rain" ? CloudRain : sound === "fire" ? Flame : sound === "wind" ? Wind : Droplets;
             return (
@@ -387,7 +387,7 @@ export default function Pomodoro() {
                   onValueChange={(val) => setFocusDuration(parseInt(val))}
                   disabled={isActive}
                 >
-                  <SelectTrigger className="rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors h-14 px-6 font-bold text-lg">
+                  <SelectTrigger className="rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors h-14 px-6 font-bold text-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
@@ -404,7 +404,7 @@ export default function Pomodoro() {
                   onValueChange={(val) => setBreakDuration(parseInt(val))}
                   disabled={isActive}
                 >
-                  <SelectTrigger className="rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors h-14 px-6 font-bold text-lg">
+                  <SelectTrigger className="rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors h-14 px-6 font-bold text-lg">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent className="rounded-2xl">
@@ -423,7 +423,7 @@ export default function Pomodoro() {
               Active Task
             </h3>
             <Select onValueChange={setSelectedTaskId} value={selectedTaskId || undefined}>
-              <SelectTrigger className="w-full h-14 rounded-2xl border-none bg-primary/5 hover:bg-primary/10 transition-colors px-6 font-medium text-lg">
+              <SelectTrigger className="w-full h-14 rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors px-6 font-medium text-lg">
                 <SelectValue placeholder="What are you working on?" />
               </SelectTrigger>
               <SelectContent className="rounded-2xl">
@@ -450,7 +450,7 @@ export default function Pomodoro() {
             )}
           </div>
 
-          <div className="p-8 rounded-[2rem] bg-gradient-to-br from-primary/5 to-accent/5 border border-primary/10">
+          <div className="p-8 rounded-[2rem] border border-primary/10">
             <h4 className="font-bold text-primary flex items-center gap-2 mb-3">
               <Timer className="w-4 h-4" />
               Focus Insight
