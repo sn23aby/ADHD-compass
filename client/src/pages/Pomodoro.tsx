@@ -2,21 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import { useTasks } from "@/hooks/use-tasks";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
-import { motion, AnimatePresence } from "framer-motion";
-import { Play, Pause, RotateCcw, Timer, Brain, CheckCircle2, Volume2, VolumeX, CloudRain, Flame, Wind, Droplets } from "lucide-react";
-import { cn } from "@/lib/utils";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import confetti from "canvas-confetti";
+import { TimerDisplay } from "@/components/Pomodoro/TimerDisplay";
+import { SoundControls } from "@/components/Pomodoro/SoundControls";
+import { TimerSettings } from "@/components/Pomodoro/TimerSettings";
 
 const AUDIO_SOURCES = {
   rain: "/assets/rain.mp3",
   fire: "/assets/fire.mp3",
   wind: "/assets/wind.mp3",
   water: "/assets/water.mp3",
-};
+} as const;
 
 export default function Pomodoro() {
   const { data: tasks } = useTasks();
@@ -26,23 +21,20 @@ export default function Pomodoro() {
   const [timeLeft, setTimeLeft] = useState(25 * 60);
   const [isActive, setIsActive] = useState(false);
   const [mode, setMode] = useState<"focus" | "break">("focus");
-
-  // Update timer only when durations change AND timer is not active AND not just paused
-  useEffect(() => {
-    if (!isActive && (timeLeft === focusDuration * 60 || timeLeft === breakDuration * 60)) {
-      // This allows the duration to update if it was already at the default/reset state
-      setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
-    }
-  }, [focusDuration, breakDuration, mode, isActive]);
   const [selectedTaskId, setSelectedTaskId] = useState<string | null>(null);
   const [activeSound, setActiveSound] = useState<keyof typeof AUDIO_SOURCES | null>(null);
   const [volume, setVolume] = useState(0.5);
+  const [showCelebration, setShowCelebration] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => {
-    if (audioRef.current) {
-      audioRef.current.volume = volume;
+    if (!isActive && (timeLeft === focusDuration * 60 || timeLeft === breakDuration * 60)) {
+      setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
     }
+  }, [focusDuration, breakDuration, mode, isActive]);
+
+  useEffect(() => {
+    if (audioRef.current) audioRef.current.volume = volume;
   }, [volume]);
 
   useEffect(() => {
@@ -52,20 +44,12 @@ export default function Pomodoro() {
     const playAudio = async () => {
       if (activeSound && isActive) {
         try {
-          console.log("Attempting to play audio:", activeSound);
           const source = AUDIO_SOURCES[activeSound];
-          
           if (audio.src !== source) {
             audio.src = source;
             audio.load();
           }
-
-          // Use a small delay to handle possible rapid toggling
-          const playPromise = audio.play();
-          if (playPromise !== undefined) {
-            await playPromise;
-            console.log("Audio playing successfully");
-          }
+          await audio.play();
         } catch (err) {
           console.error("Audio playback failed:", err);
         }
@@ -75,11 +59,7 @@ export default function Pomodoro() {
     };
 
     playAudio();
-
-    // Cleanup on unmount or state change
-    return () => {
-      audio.pause();
-    };
+    return () => audio.pause();
   }, [activeSound, isActive]);
 
   useEffect(() => {
@@ -89,20 +69,13 @@ export default function Pomodoro() {
     } else if (timeLeft === 0) {
       handleComplete();
     }
-    return () => {
-      if (interval) clearInterval(interval);
-    };
+    return () => { if (interval) clearInterval(interval); };
   }, [isActive, timeLeft]);
-
-  const [showCelebration, setShowCelebration] = useState(false);
-  const [celebrationType, setCelebrationType] = useState<"badge" | "ripples" | "rainbow">("badge");
 
   const handleComplete = async () => {
     setIsActive(false);
     playBeep();
     if (mode === "focus") {
-      const types = ["badge", "ripples", "rainbow"] as const;
-      setCelebrationType(types[Math.floor(Math.random() * types.length)]);
       setShowCelebration(true);
       setTimeout(() => setShowCelebration(false), 3000);
 
@@ -114,118 +87,35 @@ export default function Pomodoro() {
               pomodoroSessions: task.pomodoroSessions + 1
             });
             queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
-            toast({
-              title: "Session Complete!",
-              description: "Your focus session has been recorded. Time for a break!",
-            });
+            toast({ title: "Session Complete!", description: "Your focus session has been recorded. Time for a break!" });
           } catch (e) {
-            toast({
-              variant: "destructive",
-              title: "Error",
-              description: "Could not save session progress.",
-            });
+            toast({ variant: "destructive", title: "Error", description: "Could not save session progress." });
           }
         }
       } else {
-        toast({
-          title: "Great job!",
-          description: "Focus session complete. Enjoy your break!",
-        });
+        toast({ title: "Great job!", description: "Focus session complete. Enjoy your break!" });
       }
       setMode("break");
       setTimeLeft(breakDuration * 60);
     } else {
-      toast({
-        title: "Break over!",
-        description: "Ready to focus again?",
-      });
+      toast({ title: "Break over!", description: "Ready to focus again?" });
       setMode("focus");
       setTimeLeft(focusDuration * 60);
     }
   };
 
-  const toggleTimer = () => setIsActive(!isActive);
-  const resetTimer = () => {
-    setIsActive(false);
-    setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
-  };
-
-  const minutes = Math.floor(timeLeft / 60);
-  const seconds = timeLeft % 60;
-
-  const [isDragging, setIsDragging] = useState(false);
-
-  const handleCircleUpdate = (clientX: number, clientY: number, svg: SVGSVGElement) => {
-    if (isActive) return;
-    const rect = svg.getBoundingClientRect();
-    const x = clientX - rect.left - rect.width / 2;
-    const y = clientY - rect.top - rect.height / 2;
-    
-    let angle = Math.atan2(y, x) + Math.PI / 2;
-    if (angle < 0) angle += 2 * Math.PI;
-    
-    const percentage = angle / (2 * Math.PI);
-    const newMinutes = Math.max(1, Math.round(percentage * 60));
-    
-    if (mode === "focus") {
-      setFocusDuration(newMinutes);
-    } else {
-      setBreakDuration(newMinutes);
-    }
-    // Also update timeLeft immediately when dragging to show change
-    setTimeLeft(newMinutes * 60);
-  };
-
-  const onMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (isActive) return;
-    setIsDragging(true);
-    handleCircleUpdate(e.clientX, e.clientY, e.currentTarget);
-  };
-
-  const onMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (isDragging && !isActive) {
-      handleCircleUpdate(e.clientX, e.clientY, e.currentTarget);
-    }
-  };
-
-  const onMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  const onTouchStart = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (isActive) return;
-    setIsDragging(true);
-    const touch = e.touches[0];
-    handleCircleUpdate(touch.clientX, touch.clientY, e.currentTarget);
-  };
-
-  const onTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (isDragging && !isActive) {
-      const touch = e.touches[0];
-      handleCircleUpdate(touch.clientX, touch.clientY, e.currentTarget);
-    }
-  };
-
-  const onTouchEnd = () => {
-    setIsDragging(false);
-  };
-
-  // Add beep sound for timer completion
   const playBeep = () => {
     try {
       const context = new (window.AudioContext || (window as any).webkitAudioContext)();
       const oscillator = context.createOscillator();
       const gain = context.createGain();
-
       oscillator.type = "sine";
-      oscillator.frequency.setValueAtTime(880, context.currentTime); // A5 note
+      oscillator.frequency.setValueAtTime(880, context.currentTime);
       gain.gain.setValueAtTime(0, context.currentTime);
       gain.gain.linearRampToValueAtTime(volume, context.currentTime + 0.01);
       gain.gain.exponentialRampToValueAtTime(0.01, context.currentTime + 0.5);
-
       oscillator.connect(gain);
       gain.connect(context.destination);
-
       oscillator.start();
       oscillator.stop(context.currentTime + 0.5);
     } catch (err) {
@@ -233,16 +123,8 @@ export default function Pomodoro() {
     }
   };
 
-  useEffect(() => {
-    if (isDragging) {
-      window.addEventListener("mouseup", onMouseUp);
-      window.addEventListener("touchend", onTouchEnd);
-      return () => {
-        window.removeEventListener("mouseup", onMouseUp);
-        window.removeEventListener("touchend", onTouchEnd);
-      };
-    }
-  }, [isDragging]);
+  const minutes = Math.floor(timeLeft / 60);
+  const seconds = timeLeft % 60;
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-8 relative overflow-hidden">
@@ -253,197 +135,51 @@ export default function Pomodoro() {
           </div>
         </div>
       )}
-      <audio
-        ref={audioRef}
-        loop
-        hidden
-      />
+      <audio ref={audioRef} loop hidden />
+      
       <div className="mb-10 text-center lg:text-left flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
           <h1 className="text-4xl font-display font-bold text-foreground mb-2">Pomodoro Timer</h1>
-          <p className="text-muted-foreground">
-            Use the 25/5 technique to maintain high focus and avoid burnout.
-          </p>
+          <p className="text-muted-foreground">Use the 25/5 technique to maintain high focus and avoid burnout.</p>
         </div>
-        
-        <div className="flex items-center gap-2 self-center lg:self-end">
-          {(["rain", "fire", "wind", "water"] as const).map((sound) => {
-            const Icon = sound === "rain" ? CloudRain : sound === "fire" ? Flame : sound === "wind" ? Wind : Droplets;
-            return (
-              <Button
-                key={sound}
-                variant="ghost"
-                size="icon"
-                onClick={() => setActiveSound(activeSound === sound ? null : sound)}
-                className={cn(
-                  "h-10 w-10 rounded-xl transition-all",
-                  activeSound === sound ? "bg-primary text-white shadow-lg shadow-primary/20" : "text-muted-foreground hover:bg-primary/10"
-                )}
-                title={`Focus soundtrack: ${sound}`}
-              >
-                <Icon className="h-5 w-5" />
-              </Button>
-            );
-          })}
-          <div className="w-px h-6 bg-border mx-1" />
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => setVolume(v => v === 0 ? 0.5 : 0)}
-            className="h-10 w-10 rounded-xl text-muted-foreground hover:bg-primary/10"
-          >
-            {volume === 0 ? <VolumeX className="h-5 w-5" /> : <Volume2 className="h-5 w-5" />}
-          </Button>
-        </div>
+        <SoundControls 
+          activeSound={activeSound} 
+          onSoundToggle={(s) => setActiveSound(activeSound === s ? null : s)}
+          volume={volume}
+          onVolumeToggle={() => setVolume(v => v === 0 ? 0.5 : 0)}
+        />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-start">
-        <div className="flex flex-col items-center justify-center py-8">
-          <Badge variant={mode === "focus" ? "default" : "secondary"} className="mb-8 px-4 py-1 text-sm uppercase tracking-wider font-bold">
-            {mode === "focus" ? "Focus Mode" : "Break Mode"}
-          </Badge>
-
-          <div className="relative w-full aspect-square max-w-[400px] flex flex-col items-center justify-center mb-10 select-none group">
-            <div className="text-9xl font-mono font-bold tracking-tighter tabular-nums text-primary mb-8">
-              {String(minutes).padStart(2, "0")}:{String(seconds).padStart(2, "0")}
-            </div>
-            
-            <div className="w-full h-4 bg-secondary/20 rounded-full overflow-hidden mb-12 relative">
-              <div 
-                className="absolute inset-y-0 left-0 bg-primary transition-all duration-1000 ease-linear"
-                style={{ width: `${(timeLeft / ((mode === "focus" ? focusDuration : breakDuration) * 60)) * 100}%` }}
-              />
-            </div>
-
-            <div className="flex gap-4 w-full">
-              {!isActive && (
-                <div className="flex-1 flex flex-col gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/50 ml-1">Adjust Time</span>
-                  <input 
-                    type="range" 
-                    min="1" 
-                    max="60" 
-                    value={mode === "focus" ? focusDuration : breakDuration}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value);
-                      if (mode === "focus") setFocusDuration(val);
-                      else setBreakDuration(val);
-                      setTimeLeft(val * 60);
-                    }}
-                    className="w-full h-2 bg-primary/10 rounded-lg appearance-none cursor-pointer accent-primary"
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="flex gap-6">
-            <Button
-              size="lg"
-              onClick={toggleTimer}
-              className="w-40 rounded-full h-16 text-xl font-bold shadow-xl shadow-primary/20"
-            >
-              {isActive ? <Pause className="mr-2 h-7 w-7" /> : <Play className="mr-2 h-7 w-7" />}
-              {isActive ? "Pause" : "Start"}
-            </Button>
-            <Button
-              size="icon"
-              variant="ghost"
-              onClick={resetTimer}
-              className="w-16 h-16 rounded-full text-muted-foreground hover:bg-primary/5"
-            >
-              <RotateCcw className="h-7 w-7" />
-            </Button>
-          </div>
-        </div>
-
-        <div className="space-y-8 py-8">
-          <div className="space-y-4">
-            <h3 className="flex items-center gap-2 text-lg font-bold">
-              <Timer className="w-5 h-5 text-primary" />
-              Timer Settings
-            </h3>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Focus</label>
-                <Select 
-                  value={String(focusDuration)} 
-                  onValueChange={(val) => setFocusDuration(parseInt(val))}
-                  disabled={isActive}
-                >
-                  <SelectTrigger className="rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors h-14 px-6 font-bold text-lg">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
-                    {[15, 20, 25, 30, 45, 60].map((m) => (
-                      <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-2">
-                <label className="text-xs font-bold uppercase tracking-widest text-muted-foreground">Break</label>
-                <Select 
-                  value={String(breakDuration)} 
-                  onValueChange={(val) => setBreakDuration(parseInt(val))}
-                  disabled={isActive}
-                >
-                  <SelectTrigger className="rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors h-14 px-6 font-bold text-lg">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent className="rounded-2xl">
-                    {[3, 5, 10, 15, 20].map((m) => (
-                      <SelectItem key={m} value={String(m)}>{m} min</SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-4">
-            <h3 className="flex items-center gap-2 text-lg font-bold">
-              <Brain className="w-5 h-5 text-primary" />
-              Active Task
-            </h3>
-            <Select onValueChange={setSelectedTaskId} value={selectedTaskId || undefined}>
-              <SelectTrigger className="w-full h-14 rounded-2xl border-none bg-transparent hover:bg-primary/5 transition-colors px-6 font-medium text-lg">
-                <SelectValue placeholder="What are you working on?" />
-              </SelectTrigger>
-              <SelectContent className="rounded-2xl">
-                {tasks?.filter(t => !t.isCompleted).map((task) => (
-                  <SelectItem key={task.id} value={String(task.id)}>
-                    {task.title}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            
-            {selectedTaskId && (
-              <div className="p-6 rounded-3xl bg-primary text-white shadow-xl shadow-primary/20 flex items-center gap-4">
-                <div className="p-3 bg-white/20 rounded-2xl">
-                  <CheckCircle2 className="w-6 h-6 text-white" />
-                </div>
-                <div>
-                  <h4 className="font-bold">Focus Active</h4>
-                  <p className="text-sm text-white/80 leading-tight">
-                    You've completed {tasks?.find(t => t.id === parseInt(selectedTaskId))?.pomodoroSessions || 0} sessions today.
-                  </p>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="p-8 rounded-[2rem] border border-primary/10">
-            <h4 className="font-bold text-primary flex items-center gap-2 mb-3">
-              <Timer className="w-4 h-4" />
-              Focus Insight
-            </h4>
-            <p className="text-sm text-muted-foreground leading-relaxed font-medium">
-              Short bursts of deep focus followed by intentional rest resets your cognitive capacity and keeps your creative energy flowing all day.
-            </p>
-          </div>
-        </div>
+        <TimerDisplay 
+          minutes={minutes}
+          seconds={seconds}
+          timeLeft={timeLeft}
+          mode={mode}
+          focusDuration={focusDuration}
+          breakDuration={breakDuration}
+          isActive={isActive}
+          onToggle={() => setIsActive(!isActive)}
+          onReset={() => {
+            setIsActive(false);
+            setTimeLeft((mode === "focus" ? focusDuration : breakDuration) * 60);
+          }}
+          onDurationChange={(val) => {
+            if (mode === "focus") setFocusDuration(val);
+            else setBreakDuration(val);
+            setTimeLeft(val * 60);
+          }}
+        />
+        <TimerSettings 
+          focusDuration={focusDuration}
+          breakDuration={breakDuration}
+          onFocusChange={setFocusDuration}
+          onBreakChange={setBreakDuration}
+          isActive={isActive}
+          selectedTaskId={selectedTaskId}
+          onTaskChange={setSelectedTaskId}
+          tasks={tasks}
+        />
       </div>
     </div>
   );
