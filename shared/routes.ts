@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { insertTaskSchema, insertQuizSubmissionSchema, tasks, quizSubmissions } from './schema';
+import { insertTaskSchema, insertQuizSubmissionSchema, tasks, quizSubmissions, conversations, messages } from './schema';
 
 export const errorSchemas = {
   validation: z.object({
@@ -61,6 +61,49 @@ export const api = {
       responses: {
         201: z.custom<typeof quizSubmissions.$inferSelect>(),
         400: errorSchemas.validation,
+      },
+    },
+  },
+  chat: {
+    send: {
+      method: 'POST' as const,
+      path: '/api/chat',
+      input: z.object({
+        conversationId: z.number().optional(),
+        message: z.string(),
+      }),
+      responses: {
+        200: z.object({
+          conversationId: z.number(),
+          userMessage: z.custom<typeof messages.$inferSelect>(),
+          assistantMessage: z.custom<typeof messages.$inferSelect>(),
+        }),
+        400: errorSchemas.validation,
+      },
+    },
+    getConversation: {
+      method: 'GET' as const,
+      path: '/api/chat/:id',
+      responses: {
+        200: z.object({
+          conversation: z.custom<typeof conversations.$inferSelect>(),
+          messages: z.array(z.custom<typeof messages.$inferSelect>()),
+        }),
+        404: errorSchemas.notFound,
+      },
+    },
+    listConversations: {
+      method: 'GET' as const,
+      path: '/api/chat',
+      responses: {
+        200: z.array(z.custom<typeof conversations.$inferSelect>()),
+      },
+    },
+    deleteConversation: {
+      method: 'DELETE' as const,
+      path: '/api/chat/:id',
+      responses: {
+        204: z.void(),
       },
     },
   },

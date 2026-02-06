@@ -11,14 +11,22 @@ export default function Home() {
   const [answers, setAnswers] = useState<number[]>([]);
   const [result, setResult] = useState<number | null>(null);
   
+  const [isTransitioning, setIsTransitioning] = useState(false);
+  
   const submitQuiz = useSubmitQuiz();
 
   const handleAnswer = (value: number) => {
+    if (isTransitioning || result !== null) return;
+
     const newAnswers = [...answers, value];
     setAnswers(newAnswers);
 
     if (currentQuestion < QUESTIONS.length - 1) {
-      setTimeout(() => setCurrentQuestion(curr => curr + 1), 250);
+      setIsTransitioning(true);
+      setTimeout(() => {
+        setCurrentQuestion(curr => curr + 1);
+        setIsTransitioning(false);
+      }, 250);
     } else {
       finishQuiz(newAnswers);
     }

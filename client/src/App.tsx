@@ -8,6 +8,8 @@ import { ThemeProvider } from "@/hooks/use-theme";
 import Home from "@/pages/Home";
 import Tasks from "@/pages/Tasks";
 import Pomodoro from "@/pages/Pomodoro";
+import Chat from "@/pages/Chat";
+import Login from "@/pages/Login";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -19,6 +21,8 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/tasks" component={Tasks} />
           <Route path="/pomodoro" component={Pomodoro} />
+          <Route path="/chat" component={Chat} />
+          <Route path="/login" component={Login} />
           <Route component={NotFound} />
         </Switch>
       </div>

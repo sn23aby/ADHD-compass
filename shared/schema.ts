@@ -1,25 +1,40 @@
-import { pgTable, text, serial, boolean, timestamp, jsonb, integer } from "drizzle-orm/pg-core";
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
+import { sql } from "drizzle-orm";
 
 // === TABLE DEFINITIONS ===
-export const tasks = pgTable("tasks", {
-  id: serial("id").primaryKey(),
+export const tasks = sqliteTable("tasks", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
   title: text("title").notNull(),
   description: text("description"),
-  isCompleted: boolean("is_completed").default(false).notNull(),
+  isCompleted: integer("is_completed", { mode: "boolean" }).default(false).notNull(),
   aiAdvice: text("ai_advice"), // Actionable advice from AI
   pomodoroSessions: integer("pomodoro_sessions").default(0).notNull(), // Count of completed sessions
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(unixepoch())`).notNull(),
 });
 
-export const quizSubmissions = pgTable("quiz_submissions", {
-  id: serial("id").primaryKey(),
-  answers: jsonb("answers").notNull(), // Stores the array of answers (0-4 scale)
+export const quizSubmissions = sqliteTable("quiz_submissions", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  answers: text("answers", { mode: "json" }).notNull(), // Stores the array of answers (0-4 scale)
   score: integer("score").notNull(),
   reflection: text("reflection"), // User's one-sentence struggle
   aiAdvice: text("ai_advice"), // AI-generated practical actions
-  createdAt: timestamp("created_at").defaultNow().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(unixepoch())`).notNull(),
+});
+
+export const conversations = sqliteTable("conversations", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  title: text("title").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(unixepoch())`).notNull(),
+});
+
+export const messages = sqliteTable("messages", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  conversationId: integer("conversation_id").notNull(),
+  role: text("role").notNull(), // 'user' or 'assistant'
+  content: text("content").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).default(sql`(unixepoch())`).notNull(),
 });
 
 // === BASE SCHEMAS ===
@@ -39,3 +54,8 @@ export type SubmitQuizRequest = InsertQuizSubmission;
 
 export type TaskResponse = Task;
 export type TaskListResponse = Task[];
+
+export type Conversation = typeof conversations.$inferSelect;
+export type Message = typeof messages.$inferSelect;
+export const insertConversationSchema = createInsertSchema(conversations).omit({ id: true, createdAt: true });
+export const insertMessageSchema = createInsertSchema(messages).omit({ id: true, createdAt: true });

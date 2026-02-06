@@ -1,7 +1,8 @@
 import { Link, useLocation } from "wouter";
-import { CheckSquare, User, Brain, Timer } from "lucide-react";
+import { CheckSquare, User, Brain, Timer, MessageCircle, LogIn } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { Button } from "@/components/ui/button";
 
 export function Navigation() {
   const [location] = useLocation();
@@ -33,10 +34,20 @@ export function Navigation() {
         <ThemeToggle />
       </div>
 
-      <div className="space-y-2">
+      <div className="space-y-2 flex-1">
         <NavItem href="/" icon={User} label="Home" />
         <NavItem href="/tasks" icon={CheckSquare} label="Task Manager" />
         <NavItem href="/pomodoro" icon={Timer} label="Pomodoro" />
+        <NavItem href="/chat" icon={MessageCircle} label="ADHD Coach" />
+      </div>
+
+      <div className="mt-auto pt-6 border-t border-border/40">
+        <Link href="/login" className="block">
+          <Button variant="outline" className="w-full justify-start gap-3">
+            <LogIn className="w-5 h-5" />
+            Log In
+          </Button>
+        </Link>
       </div>
     </nav>
   );
@@ -46,7 +57,7 @@ export function MobileNav() {
   const [location] = useLocation();
 
   return (
-    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-transparent border-t border-border p-4 flex justify-around z-50 pb-safe">
+    <nav className="lg:hidden fixed bottom-0 left-0 right-0 bg-card/95 backdrop-blur-sm border-t border-border p-4 flex justify-around z-50 pb-safe">
       <Link href="/" className={cn(
         "flex flex-col items-center gap-1",
         location === "/" ? "text-primary" : "text-muted-foreground"
@@ -68,10 +79,20 @@ export function MobileNav() {
         <Timer className="w-6 h-6" />
         <span className="text-xs font-medium">Timer</span>
       </Link>
-      <div className="flex flex-col items-center gap-1">
-        <ThemeToggle />
-        <span className="text-xs font-medium text-muted-foreground">Mode</span>
-      </div>
+      <Link href="/chat" className={cn(
+        "flex flex-col items-center gap-1",
+        location === "/chat" ? "text-primary" : "text-muted-foreground"
+      )}>
+        <MessageCircle className="w-6 h-6" />
+        <span className="text-xs font-medium">Coach</span>
+      </Link>
+      <Link href="/login" className={cn(
+        "flex flex-col items-center gap-1",
+        location === "/login" ? "text-primary" : "text-muted-foreground"
+      )}>
+        <LogIn className="w-6 h-6" />
+        <span className="text-xs font-medium">Login</span>
+      </Link>
     </nav>
   );
 }
